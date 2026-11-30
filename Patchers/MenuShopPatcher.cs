@@ -584,6 +584,8 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                         case "Syntax Jumpscare Trap": return "Suddenly spawns a giant Syntax on the screen.";
                         case "Trivia Trap": return "Forces the player to answer a life or death trivia question.";
                         case "Mach Speed Trap": return "Doubles the game speed for 15 seconds.";
+                        case "Scott The Woz Trap": return "Puts a blue border around the screen for 30 seconds.";
+                        case "Flood Trap": return "Fills the stage with water up to the player's height for 1 minute.";
 
                         // Sonic mod compatibility Chaos Emeralds.
                         case "Red Chaos Emerald": 

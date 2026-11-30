@@ -248,6 +248,7 @@ namespace Freedom_Planet_2_Archipelago
                     case "Mach Speed Trap": return Plugin.apAssetBundle.LoadAsset<Sprite>("mach_speed_trap");
                     case "Scott The Woz Trap": return apLogo[4];
                     case "DVD Screensaver Trap": return Plugin.apAssetBundle.LoadAsset<Sprite>("dvd_screensaver_item");
+                    case "Flood Trap": return apLogo[7];
 
                     // Potion Seller Mod Items (the repo was MIT licensed so I assume including these is fine?)
                     case "Potion - Hover": return Plugin.apAssetBundle.LoadAsset<Sprite>("hoverPotion");
