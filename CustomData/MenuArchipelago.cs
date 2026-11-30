@@ -30,7 +30,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
 
         public float lowerFullVisibilityValue = -228;
 
-        public float lowerNoVisibilityOffset = 26;
+        public float lowerNoVisibilityOffset = -26;
 
         private float yButtonShift;
 
