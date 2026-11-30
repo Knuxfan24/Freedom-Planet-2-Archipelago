@@ -1,6 +1,5 @@
 ﻿// TODO: Understand how the original code works and clean it up properly.
 // TODO: Make better icons for some options.
-// TODO: The bottom most option can be a bit wonky (sometimes vanishing, fiddle with scrollbar settings?)
 
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
