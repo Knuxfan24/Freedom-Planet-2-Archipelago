@@ -52,6 +52,10 @@ namespace Freedom_Planet_2_Archipelago
         public static ConfigEntry<long> configRingLinkOverride;
         public static ConfigEntry<long> configTrapLinkOverride;
         public static ConfigEntry<long> configDamageLinkOverride;
+        public static long SlotDataDeathLink;
+        public static long SlotDataRingLink;
+        public static long SlotDataTrapLink;
+        public static long SlotDataDamageLink;
         public static ConfigEntry<bool> configRemotePlayers;
         public static ConfigEntry<int> configChat;
         public static ConfigEntry<int> configShopHints;
@@ -339,6 +343,9 @@ namespace Freedom_Planet_2_Archipelago
             // Load the chat icon.
             apChatIcon = apAssetBundle.LoadAsset<Sprite>("chat_ap");
 
+            // Load the GameObject for the Archipelago Settings Menu.
+            MenuSettingsPatcher.apMenu = apAssetBundle.LoadAsset<GameObject>("ArchipelagoMenu");
+
             // Loop through and get the player icons for the chat.
             foreach (string file in Directory.GetFiles($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Players", "*.png"))
             {
@@ -427,6 +434,7 @@ namespace Freedom_Planet_2_Archipelago
             Harmony.CreateAndPatchAll(typeof(MenuItemGetPatcher));
             Harmony.CreateAndPatchAll(typeof(MenuItemSelectPatcher));
             Harmony.CreateAndPatchAll(typeof(MenuJukeboxPatcher));
+            Harmony.CreateAndPatchAll(typeof(MenuSettingsPatcher));
             Harmony.CreateAndPatchAll(typeof(MenuShopPatcher));
             Harmony.CreateAndPatchAll(typeof(MenuSpawnerPatcher));
             Harmony.CreateAndPatchAll(typeof(MenuTitleScreenPatcher));

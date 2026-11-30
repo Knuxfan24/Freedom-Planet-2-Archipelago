@@ -30,6 +30,13 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         }
 
         /// <summary>
+        /// Replaces the options menu on the map with the modified one that has the AP Settings button in it.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(MenuGlobalPause), "Start")]
+        static void APSettingsButton(MenuGlobalPause __instance) => __instance.menuSettings = Plugin.apAssetBundle.LoadAsset<GameObject>("SettingsMenuAP").GetComponent<MenuSettings>();
+
+        /// <summary>
         /// Lights up the obtained Chaos Emeralds in the pause menu. The actual icons are added by the Sonic mod itself.
         /// </summary>
         [HarmonyPostfix]

@@ -339,6 +339,12 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             if (!Plugin.slotData.ContainsKey("potion_seller_mod")) Plugin.slotData.Add("potion_seller_mod", 0L);
             if (!Plugin.slotData.ContainsKey("lightning_mod")) Plugin.slotData.Add("lightning_mod", 0L);
 
+            // Store the original values that get overriden in case the override is disabled in the options mid run.
+            Plugin.SlotDataDeathLink = (long)Plugin.slotData["death_link"];
+            Plugin.SlotDataRingLink = (long)Plugin.slotData["ring_link"];
+            Plugin.SlotDataTrapLink = (long)Plugin.slotData["trap_link"];
+            Plugin.SlotDataDamageLink = (long)Plugin.slotData["damage_link"];
+
             // Overwrite the link values in the slot data if we need to.
             if (Plugin.configDeathLinkOverride.Value != -1) Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
             if (Plugin.configRingLinkOverride.Value != -1) Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
