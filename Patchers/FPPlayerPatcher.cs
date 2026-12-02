@@ -823,10 +823,26 @@ namespace Freedom_Planet_2_Archipelago.Patchers
 
         /// <summary>
         /// Handles swapping the player out if a Swap Trap comes in.
-        /// TODO: Modded characters being swapped away from can cause some problems, might disable the Swap Trap if a modded character is being used?
         /// </summary>
         public static void SwapTrap()
         {
+            // If the player is a modded character, then don't swap them and instead replace the trap with a different one.
+            if (player.characterID > FPCharacterID.NEERA)
+            {
+                // Create and handle a new trap.
+                ArchipelagoItem replacementTrap = new()
+                {
+                    ItemName = Plugin.replacementTraps[Plugin.rng.Next(Plugin.replacementTraps.Length)],
+                    Source = "Swap Trap"
+                };
+                Helpers.HandleItem(new(replacementTrap, 1));
+
+                // Tell the player what trap activated and why.
+                Plugin.sentMessageQueue.Add($"I ain't swapping {Helpers.GetPlayer()}! Have a {replacementTrap.ItemName} instead!");
+
+                return;
+            }
+
             // If the player is Carol with her bike, then swap her to regular Carol to simplify the index check.
             if (player.characterID == FPCharacterID.BIKECAROL)
                 player.characterID = FPCharacterID.CAROL;

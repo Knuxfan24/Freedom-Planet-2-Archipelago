@@ -38,23 +38,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         // A reference to the stage HUD.
         private FPHudMaster HUD;
 
-        // The traps that can replace this if we don't have any trivia database files.
-        private readonly string[] replacementTraps =
-        [
-            "Swap Trap",
-            "Mirror Trap",
-            "Pie Trap",
-            "Spring Trap",
-            "PowerPoint Trap",
-            "Zoom Trap",
-            "Aaa Trap",
-            "Spike Ball Trap",
-            "Pixellation Trap",
-            "Rail Trap",
-            "Spam Trap",
-            "Syntax Jumpscare Trap"
-        ];
-
         private new void Start()
         {
             // If we don't have any trivia, then swap this trap out for another one.
@@ -63,7 +46,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 // Create and handle a new trap.
                 ArchipelagoItem replacementTrap = new()
                 {
-                    ItemName = replacementTraps[Plugin.rng.Next(replacementTraps.Length)],
+                    ItemName = Plugin.replacementTraps[Plugin.rng.Next(Plugin.replacementTraps.Length)],
                     Source = "Trivia Trap"
                 };
                 Helpers.HandleItem(new(replacementTrap, 1));

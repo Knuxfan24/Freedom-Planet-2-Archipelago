@@ -110,6 +110,26 @@ namespace Freedom_Planet_2_Archipelago
         public static bool WordleTrap = false;
         public static Dictionary<string, List<DKCQuestion>> TriviaGames = [];
 
+        // The traps that can replace a Trivia Trap if we don't have any trivia database files or a Swap Trap if we're a modded character.
+        public static readonly string[] replacementTraps =
+        [
+            "Mirror Trap",
+            "Pie Trap",
+            "Spring Trap",
+            "PowerPoint Trap",
+            "Zoom Trap",
+            "Aaa Trap",
+            "Spike Ball Trap",
+            "Pixellation Trap",
+            "Rail Trap",
+            "Spam Trap",
+            "Syntax Jumpscare Trap",
+            "Scott The Woz Trap",
+            "Flood Trap",
+            "Mach Speed Trap",
+            "DVD Screensaver Trap"
+        ];
+
         // RingLink based values.
         public static int RingLinkCrystalCount = 0;
 
