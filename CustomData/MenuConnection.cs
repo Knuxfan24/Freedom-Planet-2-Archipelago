@@ -373,25 +373,14 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             Plugin.DeathLink = Plugin.session.CreateDeathLinkService();
             Plugin.DeathLink.OnDeathLinkReceived += SocketEvents.Socket_ReceiveDeathLink;
 
-            // Enable DeathLink if its enabled in the slot data.
-            if ((long)Plugin.slotData["death_link"] != 0)
-                Plugin.DeathLink.EnableDeathLink();
-
-            // Add the RingLink tag if its enabled in our slot data.
-            if ((long)Plugin.slotData["ring_link"] != 0)
-                Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "RingLink" }]);
-
-            // Add the TrapLink tag if its enabled in our slot data.
-            if ((long)Plugin.slotData["trap_link"] != 0)
-                Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "TrapLink" }]);
-
-            // Add the SharedDamage tag if DamageLink is enabled in our slot data.
-            if ((long)Plugin.slotData["damage_link"] != 0)
-                Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "SharedDamage" }]);
-
-            // Add the KnockbackLink tag if KnockbackLink is enabled in our slot data.
-            if ((long)Plugin.slotData["knockback_link"] != 0)
-                Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "KnockbackLink" }]);
+            // Add the tags for the enabled Links to our slot.
+            List<string> tags = [.. Plugin.session.ConnectionInfo.Tags];
+            if ((long)Plugin.slotData["death_link"] != 0) tags.Add("DeathLink");
+            if ((long)Plugin.slotData["ring_link"] != 0) tags.Add("RingLink");
+            if ((long)Plugin.slotData["trap_link"] != 0) tags.Add("TrapLink");
+            if ((long)Plugin.slotData["damage_link"] != 0) tags.Add("SharedDamage");
+            if ((long)Plugin.slotData["knockback_link"] != 0) tags.Add("KnockbackLink");
+            Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. tags.Distinct()]);
 
             // Set up the socket events.
             Plugin.session.Socket.PacketReceived += SocketEvents.Socket_LinkPackets;

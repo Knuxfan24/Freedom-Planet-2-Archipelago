@@ -643,47 +643,45 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 // Move the source menu back onto the screen.
                 sourceMenu?.transform.localPosition = new Vector3(0f, 0f, 0f);
 
+                // Get our slot's tags.
+                List<string> tags = [.. Plugin.session.ConnectionInfo.Tags];
+
                 // Enable or Disable DeathLink depending on the value of its slider.
-                // We do this up here due to the DeathLink helper handling tags on its own.
-                switch (Plugin.configDeathLinkOverride.Value)
+                switch (Plugin.configRingLinkOverride.Value)
                 {
                     case -1:
-                        Plugin.slotData["death_link"] = Plugin.SlotDataDeathLink;
-                        if (Plugin.SlotDataDeathLink == 0) Plugin.DeathLink.DisableDeathLink();
-                        else Plugin.DeathLink.EnableDeathLink();
+                        Plugin.slotData["death_link"] = Plugin.SlotDataRingLink;
+                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("DeathLink");
+                        else tags.Add("DeathLink");
                         break;
 
                     case 0:
                         Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
-                        Plugin.DeathLink.DisableDeathLink();
+                        tags.Remove("DeathLink");
                         break;
 
                     case 1:
-                    case 2:
                         Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
-                        Plugin.DeathLink.EnableDeathLink();
+                        tags.Add("DeathLink");
                         break;
                 }
-
-                // Get our slot's tags.
-                List<string> tags = [.. Plugin.session.ConnectionInfo.Tags];
 
                 // Enable or Disable RingLink depending on the value of its slider.
                 switch (Plugin.configRingLinkOverride.Value)
                 {
                     case -1:
                         Plugin.slotData["ring_link"] = Plugin.SlotDataRingLink;
-                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("RingLink");
+                        if (Plugin.SlotDataRingLink == 0) tags.Remove("RingLink");
                         else tags.Add("RingLink");
                         break;
 
                     case 0:
-                        Plugin.slotData["ring_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
                         tags.Remove("RingLink");
                         break;
 
                     case 1:
-                        Plugin.slotData["ring_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
                         tags.Add("RingLink");
                         break;
                 }
@@ -693,17 +691,17 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 {
                     case -1:
                         Plugin.slotData["trap_link"] = Plugin.SlotDataTrapLink;
-                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("RingLink");
+                        if (Plugin.SlotDataTrapLink == 0) tags.Remove("RingLink");
                         else tags.Add("TrapLink");
                         break;
 
                     case 0:
-                        Plugin.slotData["trap_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["trap_link"] = Plugin.configTrapLinkOverride.Value;
                         tags.Remove("TrapLink");
                         break;
 
                     case 1:
-                        Plugin.slotData["trap_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["trap_link"] = Plugin.configTrapLinkOverride.Value;
                         tags.Add("TrapLink");
                         break;
                 }
@@ -712,38 +710,38 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 switch (Plugin.configDamageLinkOverride.Value)
                 {
                     case -1:
-                        Plugin.slotData["damage_link"] = Plugin.SlotDataTrapLink;
-                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("SharedDamage");
+                        Plugin.slotData["damage_link"] = Plugin.SlotDataDamageLink;
+                        if (Plugin.SlotDataDamageLink == 0) tags.Remove("SharedDamage");
                         else tags.Add("SharedDamage");
                         break;
 
                     case 0:
-                        Plugin.slotData["damage_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["damage_link"] = Plugin.configDamageLinkOverride.Value;
                         tags.Remove("SharedDamage");
                         break;
 
                     case 1:
-                        Plugin.slotData["damage_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["damage_link"] = Plugin.configDamageLinkOverride.Value;
                         tags.Add("SharedDamage");
                         break;
                 }
 
-                // Enable or Disable DamageLink depending on the value of its slider.
+                // Enable or Disable KnockbackLink depending on the value of its slider.
                 switch (Plugin.configKnockbackLinkOverride.Value)
                 {
                     case -1:
-                        Plugin.slotData["knockback_link"] = Plugin.SlotDataTrapLink;
-                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("KnockbackLink");
+                        Plugin.slotData["knockback_link"] = Plugin.SlotDataKnockbackLink;
+                        if (Plugin.SlotDataKnockbackLink == 0) tags.Remove("KnockbackLink");
                         else tags.Add("KnockbackLink");
                         break;
 
                     case 0:
-                        Plugin.slotData["knockback_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["knockback_link"] = Plugin.configKnockbackLinkOverride.Value;
                         tags.Remove("KnockbackLink");
                         break;
 
                     case 1:
-                        Plugin.slotData["knockback_link"] = Plugin.configDeathLinkOverride.Value;
+                        Plugin.slotData["knockback_link"] = Plugin.configKnockbackLinkOverride.Value;
                         tags.Add("KnockbackLink");
                         break;
                 }
