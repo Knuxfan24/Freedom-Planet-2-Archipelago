@@ -734,6 +734,35 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                 long locationIndex = -1;
                 #pragma warning restore IDE0059
 
+                // TODO: For these, maybe redo how the enemy counter works and make that per stage rather than global? Might also just throw it out altogether?
+                // If the enemy sanity option is on, then handle adding those locations to the counter too.
+                if ((long)Plugin.slotData["enemies"] != 0)
+                {
+                    // Loop through the enemy dictionary and add them to the counter if this stage's name appears in their array entry.
+                    foreach (KeyValuePair<string, string[]> enemy in EnemyStages.Enemies)
+                    {
+                        if (enemy.Value.Contains(stageName))
+                        {
+                            locationIndex = Plugin.session.Locations.GetLocationIdFromName("Freedom Planet 2", enemy.Key);
+                            AddLocation();
+                        }
+                    }
+                }
+
+                // If the boss sanity option is on, then handle adding those locations to the counter too.
+                if ((long)Plugin.slotData["bosses"] != 0)
+                {
+                    // Loop through the enemy dictionary and add them to the counter if this stage's name appears in their array entry.
+                    foreach (KeyValuePair<string, string[]> boss in EnemyStages.Bosses)
+                    {
+                        if (boss.Value.Contains(stageName))
+                        {
+                            locationIndex = Plugin.session.Locations.GetLocationIdFromName("Freedom Planet 2", boss.Key);
+                            AddLocation();
+                        }
+                    }
+                }
+
                 // Check if the highlighted stage is the Battlesphere, as we handle that differently.
                 if (stageName == "The Battlesphere")
                 {
@@ -819,7 +848,6 @@ namespace Freedom_Planet_2_Archipelago.Patchers
 
                     AddLocation();
                 }
-
 
                 // If the Item Box sanity option is on, then handle adding those locations to the counter too.
                 if ((long)Plugin.slotData["item_boxes"] != 0)
