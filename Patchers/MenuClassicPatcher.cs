@@ -1083,9 +1083,8 @@ namespace Freedom_Planet_2_Archipelago.Patchers
             List<long> missingLocations = [.. Plugin.session.Locations.AllMissingLocations];
 
             // Check that we have any remaining locations and send a hint out for a randomly selected one.
-            // TODO: Sometimes this doesn't seem to actually send the hint? Try and figure out why, missingLocations is always populated, so its not the count check failing.
             if (missingLocations.Count > 0)
-                Plugin.session.Locations.ScoutLocationsAsync(HandleScoutInfoHint, Archipelago.MultiClient.Net.Enums.HintCreationPolicy.CreateAndAnnounce, [Plugin.rng.Next(missingLocations.Count)]);
+                Plugin.session.Locations.ScoutLocationsAsync(HandleScoutInfoHint, Archipelago.MultiClient.Net.Enums.HintCreationPolicy.CreateAndAnnounce, [missingLocations[Plugin.rng.Next(missingLocations.Count)]]);
 
             void HandleScoutInfoHint(Dictionary<long, ScoutedItemInfo> dummy) { };
         }
