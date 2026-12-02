@@ -14,6 +14,10 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPatch(typeof(MenuSettings), "State_Main")]
         static void APSettingsButton(MenuSettings __instance, ref float ___genericTimer, ref int ___menuSelection, ref GameObject ___targetMenu)
         {
+            // Only do this on the menu we've added the settings button to.
+            if (__instance.menuOptions.Length < 6)
+                return;
+
             // Check that the menu's input delay is done.
             if (___genericTimer <= 0f)
             {
