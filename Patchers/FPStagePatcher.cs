@@ -143,6 +143,17 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                         var nlBubble = GameObject.Instantiate(UnityEngine.GameObject.Find("NL_RisingBubble (12)"), new(20600, -984, 0), Quaternion.identity);
                         nlBubble.name = "Chest Bubble";
                         break;
+
+                    // If we're in Inversion Dynamo, then clone a block a few times to make the last chest less of a bitch.
+                    case "Bakunawa3":
+                        var idSyntaxBlock = UnityEngine.GameObject.Find("SyntaxSaga (248)");
+                        GameObject.Instantiate(idSyntaxBlock, new(76944, -1168, 0), Quaternion.identity);
+                        GameObject.Instantiate(idSyntaxBlock, new(77008, -1168, 0), Quaternion.identity);
+                        GameObject.Instantiate(idSyntaxBlock, new(77072, -1168, 0), Quaternion.identity);
+                        GameObject.Instantiate(idSyntaxBlock, new(77136, -1168, 0), Quaternion.identity);
+                        GameObject.Instantiate(idSyntaxBlock, new(77200, -1168, 0), Quaternion.identity);
+                        GameObject.Instantiate(idSyntaxBlock, new(77264, -1168, 0), Quaternion.identity);
+                        break;
                 }
             }
 
