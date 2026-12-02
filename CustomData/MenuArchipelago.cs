@@ -646,105 +646,34 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 // Get our slot's tags.
                 List<string> tags = [.. Plugin.session.ConnectionInfo.Tags];
 
-                // Enable or Disable DeathLink depending on the value of its slider.
-                switch (Plugin.configDeathLinkOverride.Value)
+                // Toggle the various link settings.
+                ToggleLinks(Plugin.configDeathLinkOverride.Value, "death_link", Plugin.SlotDataDeathLink, "DeathLink");
+                ToggleLinks(Plugin.configRingLinkOverride.Value, "ring_link", Plugin.SlotDataRingLink, "RingLink");
+                ToggleLinks(Plugin.configTrapLinkOverride.Value, "trap_link", Plugin.SlotDataTrapLink, "TrapLink");
+                ToggleLinks(Plugin.configDamageLinkOverride.Value, "damage_link", Plugin.SlotDataDamageLink, "SharedDamage");
+                ToggleLinks(Plugin.configKnockbackLinkOverride.Value, "knockback_link", Plugin.SlotDataKnockbackLink, "KnockbackLink");
+
+                void ToggleLinks(long configValue, string slotDataEntry, long storedValue, string tag)
                 {
-                    case -1:
-                        Plugin.slotData["death_link"] = Plugin.SlotDataDeathLink;
-                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("DeathLink");
-                        else tags.Add("DeathLink");
-                        break;
+                    switch (configValue)
+                    {
+                        case -1: // Defer to the YAML option.
+                            Plugin.slotData[slotDataEntry] = storedValue;
+                            if (storedValue == 0) tags.Remove(tag);
+                            else tags.Add(tag);
+                            break;
 
-                    case 0:
-                        Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
-                        tags.Remove("DeathLink");
-                        break;
+                        case 0: // Disable.
+                            Plugin.slotData[slotDataEntry] = configValue;
+                            tags.Remove(tag);
+                            break;
 
-                    case 1:
-                    case 2:
-                        Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
-                        tags.Add("DeathLink");
-                        break;
-                }
-
-                // Enable or Disable RingLink depending on the value of its slider.
-                switch (Plugin.configRingLinkOverride.Value)
-                {
-                    case -1:
-                        Plugin.slotData["ring_link"] = Plugin.SlotDataRingLink;
-                        if (Plugin.SlotDataRingLink == 0) tags.Remove("RingLink");
-                        else tags.Add("RingLink");
-                        break;
-
-                    case 0:
-                        Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
-                        tags.Remove("RingLink");
-                        break;
-
-                    case 1:
-                        Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
-                        tags.Add("RingLink");
-                        break;
-                }
-
-                // Enable or Disable TrapLink depending on the value of its slider.
-                switch (Plugin.configTrapLinkOverride.Value)
-                {
-                    case -1:
-                        Plugin.slotData["trap_link"] = Plugin.SlotDataTrapLink;
-                        if (Plugin.SlotDataTrapLink == 0) tags.Remove("RingLink");
-                        else tags.Add("TrapLink");
-                        break;
-
-                    case 0:
-                        Plugin.slotData["trap_link"] = Plugin.configTrapLinkOverride.Value;
-                        tags.Remove("TrapLink");
-                        break;
-
-                    case 1:
-                        Plugin.slotData["trap_link"] = Plugin.configTrapLinkOverride.Value;
-                        tags.Add("TrapLink");
-                        break;
-                }
-
-                // Enable or Disable DamageLink depending on the value of its slider.
-                switch (Plugin.configDamageLinkOverride.Value)
-                {
-                    case -1:
-                        Plugin.slotData["damage_link"] = Plugin.SlotDataDamageLink;
-                        if (Plugin.SlotDataDamageLink == 0) tags.Remove("SharedDamage");
-                        else tags.Add("SharedDamage");
-                        break;
-
-                    case 0:
-                        Plugin.slotData["damage_link"] = Plugin.configDamageLinkOverride.Value;
-                        tags.Remove("SharedDamage");
-                        break;
-
-                    case 1:
-                        Plugin.slotData["damage_link"] = Plugin.configDamageLinkOverride.Value;
-                        tags.Add("SharedDamage");
-                        break;
-                }
-
-                // Enable or Disable KnockbackLink depending on the value of its slider.
-                switch (Plugin.configKnockbackLinkOverride.Value)
-                {
-                    case -1:
-                        Plugin.slotData["knockback_link"] = Plugin.SlotDataKnockbackLink;
-                        if (Plugin.SlotDataKnockbackLink == 0) tags.Remove("KnockbackLink");
-                        else tags.Add("KnockbackLink");
-                        break;
-
-                    case 0:
-                        Plugin.slotData["knockback_link"] = Plugin.configKnockbackLinkOverride.Value;
-                        tags.Remove("KnockbackLink");
-                        break;
-
-                    case 1:
-                        Plugin.slotData["knockback_link"] = Plugin.configKnockbackLinkOverride.Value;
-                        tags.Add("KnockbackLink");
-                        break;
+                        case 1: // Enable.
+                        case 2: // Enable Survive (only used by DeathLink).
+                            Plugin.slotData[slotDataEntry] = configValue;
+                            tags.Add(tag);
+                            break;
+                    }
                 }
 
                 // Push our tags to our slot, making sure there's no duplicates.
