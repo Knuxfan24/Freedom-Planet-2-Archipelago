@@ -315,6 +315,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             if (!Plugin.slotData.ContainsKey("ring_link")) Plugin.slotData.Add("ring_link", 0L);
             if (!Plugin.slotData.ContainsKey("trap_link")) Plugin.slotData.Add("trap_link", 0L);
             if (!Plugin.slotData.ContainsKey("damage_link")) Plugin.slotData.Add("damage_link", 0L);
+            if (!Plugin.slotData.ContainsKey("knockback_link")) Plugin.slotData.Add("knockback_link", 0L);
             if (!Plugin.slotData.ContainsKey("chest_tracer_items")) Plugin.slotData.Add("chest_tracer_items", 0L);
             if (!Plugin.slotData.ContainsKey("chapters")) Plugin.slotData.Add("chapters", 2L);
             if (!Plugin.slotData.ContainsKey("star_locks")) Plugin.slotData.Add("star_locks", 1L);
@@ -344,12 +345,14 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             Plugin.SlotDataRingLink = (long)Plugin.slotData["ring_link"];
             Plugin.SlotDataTrapLink = (long)Plugin.slotData["trap_link"];
             Plugin.SlotDataDamageLink = (long)Plugin.slotData["damage_link"];
+            Plugin.SlotDataKnockbackLink = (long)Plugin.slotData["knockback_link"];
 
             // Overwrite the link values in the slot data if we need to.
             if (Plugin.configDeathLinkOverride.Value != -1) Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
             if (Plugin.configRingLinkOverride.Value != -1) Plugin.slotData["ring_link"] = Plugin.configRingLinkOverride.Value;
             if (Plugin.configTrapLinkOverride.Value != -1) Plugin.slotData["trap_link"] = Plugin.configTrapLinkOverride.Value;
             if (Plugin.configDamageLinkOverride.Value != -1) Plugin.slotData["damage_link"] = Plugin.configDamageLinkOverride.Value;
+            if (Plugin.configKnockbackLinkOverride.Value != -1) Plugin.slotData["knockback_link"] = Plugin.configKnockbackLinkOverride.Value;
             
             // Print all the slot data to the log, as a debug log.
             foreach (var key in Plugin.slotData)
@@ -385,6 +388,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Add the SharedDamage tag if DamageLink is enabled in our slot data.
             if ((long)Plugin.slotData["damage_link"] != 0)
                 Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "SharedDamage" }]);
+
+            // Add the KnockbackLink tag if KnockbackLink is enabled in our slot data.
+            if ((long)Plugin.slotData["knockback_link"] != 0)
+                Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. Plugin.session.ConnectionInfo.Tags, .. new string[1] { "KnockbackLink" }]);
 
             // Set up the socket events.
             Plugin.session.Socket.PacketReceived += SocketEvents.Socket_LinkPackets;

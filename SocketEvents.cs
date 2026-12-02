@@ -715,7 +715,38 @@ namespace Freedom_Planet_2_Archipelago
                             // Force run the Hurt action on the player to apply the damage (or let them guard through it if they can pull that off).
                             FPPlayerPatcher.player.Action_Hurt();
                         }
+                        break;
 
+                    case BouncedPacket bouncedPacket when bouncedPacket.Tags.Contains("KnockbackLink"):
+                        // Check that the damage source isn't us and that we actually have KnockbackLink enabled.
+                        if (bouncedPacket.Data["source"].ToObject<string>() == Plugin.session.Players.GetPlayerName(Plugin.session.ConnectionInfo.Slot) || ((long)Plugin.slotData["knockback_link"] == 0))
+                            return;
+
+                        // Check that the player exists.
+                        if (FPPlayerPatcher.player != null)
+                        {
+                            // Get the X and Y knockback values.
+                            Vector2 knockback = new(bouncedPacket.Data["value"]["x"].ToObject<float>(), bouncedPacket.Data["value"]["y"].ToObject<float>());
+
+                            // Ignore this knockback link if there's no X or Y value in it.
+                            if (knockback == Vector2.zero)
+                                return;
+
+                            // Set the hurt knockback values to the ones from the packet.
+                            FPPlayerPatcher.player.hurtKnockbackX = knockback.x;
+                            FPPlayerPatcher.player.hurtKnockbackY = knockback.y;
+
+                            // Set the guard time, invincibility time and health damage to 0, so we get knocked back unavoidably but don't take damage.
+                            FPPlayerPatcher.player.invincibilityTime = 0;
+                            FPPlayerPatcher.player.guardTime = 0;
+                            FPPlayerPatcher.player.healthDamage = 0;
+
+                            // Disable the link send flag so we don't send a Knockback Link out ourselves.
+                            FPPlayerPatcher.canSendKnockbackLink = false;
+
+                            // Run the hurt action.
+                            FPPlayerPatcher.player.Action_Hurt();
+                        }
                         break;
                 }
             }

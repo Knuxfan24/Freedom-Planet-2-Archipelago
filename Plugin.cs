@@ -34,7 +34,7 @@ namespace Freedom_Planet_2_Archipelago
     {
         // The asset bundle exported from the Unity project and its MD5 hash.
         public static AssetBundle apAssetBundle;
-        private const string apAssetBundleHash = "5cb2715ec295f30a188d36714fb295ef";
+        private const string apAssetBundleHash = "cccd62dc9ed05f21915628cee54c6011";
 
         // The icons used for the chat box.
         public static Sprite apChatIcon;
@@ -52,10 +52,12 @@ namespace Freedom_Planet_2_Archipelago
         public static ConfigEntry<long> configRingLinkOverride;
         public static ConfigEntry<long> configTrapLinkOverride;
         public static ConfigEntry<long> configDamageLinkOverride;
+        public static ConfigEntry<long> configKnockbackLinkOverride;
         public static long SlotDataDeathLink;
         public static long SlotDataRingLink;
         public static long SlotDataTrapLink;
         public static long SlotDataDamageLink;
+        public static long SlotDataKnockbackLink;
         public static ConfigEntry<bool> configRemotePlayers;
         public static ConfigEntry<int> configChat;
         public static ConfigEntry<int> configShopHints;
@@ -247,6 +249,14 @@ namespace Freedom_Planet_2_Archipelago
                                                    "-1: No Override\r\n" +
                                                    "0: Disabled\r\n" +
                                                    "1: Enabled");
+
+            configKnockbackLinkOverride = Config.Bind("Overrides",
+                                                      "KnockbackLink",
+                                                      -1L,
+                                                      "Overrides the KnockbackLink setting in the player YAML.\r\n" +
+                                                      "-1: No Override\r\n" +
+                                                      "0: Disabled\r\n" +
+                                                      "1: Enabled");
 
             configRemotePlayers = Config.Bind("Misc",
                                               "Remote Players",
@@ -459,6 +469,7 @@ namespace Freedom_Planet_2_Archipelago
             StartCoroutine(ItemQueueLoop());
             StartCoroutine(RingLinkLoop());
             StartCoroutine(DamageLinkLoop());
+            StartCoroutine(KnockbackLinkLoop());
             StartCoroutine(MirrorTrapLoop());
             StartCoroutine(PowerPointTrapWatcher());
             StartCoroutine(ScottTrapWatcher());
@@ -798,6 +809,42 @@ namespace Freedom_Planet_2_Archipelago
                     // Enqueue to background sender to avoid main-thread blocking.
                     EnqueueBounce(packet);
                     FPPlayerPatcher.DamageLinkHealth = 0;
+                }
+                yield return tick;
+            }
+        }
+
+        private IEnumerator KnockbackLinkLoop()
+        {
+            var tick = new WaitForSeconds(0.25f);
+            while (Application.isPlaying)
+            {
+                if (FPPlayerPatcher.KnockbackLinkStrength != Vector2.zero && session != null)
+                {
+                    if ((long)slotData["knockback_link"] != 0)
+                        yield return tick;
+
+                    BouncePacket packet = new()
+                    {
+                        Tags = ["KnockbackLink"],
+                        Data = new()
+                        {
+                            { "time", (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds },
+                            { "source", session.Players.GetPlayerName(session.ConnectionInfo.Slot) },
+                            { "uuid", save.UUID.ToString() },
+                            { "value", JToken.FromObject(new Dictionary<string, float>
+                                {
+                                    { "x", FPPlayerPatcher.KnockbackLinkStrength.x },
+                                    { "y", FPPlayerPatcher.KnockbackLinkStrength.y },
+                                    { "z", 0 }
+                                })
+                            }
+                        }
+                    };
+
+                    // Enqueue to background sender to avoid main-thread blocking.
+                    EnqueueBounce(packet);
+                    FPPlayerPatcher.KnockbackLinkStrength = Vector2.zero;
                 }
                 yield return tick;
             }

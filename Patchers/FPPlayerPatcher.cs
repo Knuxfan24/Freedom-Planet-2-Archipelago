@@ -21,6 +21,11 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         public static bool canSendDeathLink = true;
 
         /// <summary>
+        /// Whether or not we can send a KnockbackLink out.
+        /// </summary>
+        public static bool canSendKnockbackLink = true;
+
+        /// <summary>
         /// Whether or not a crush death has been trigger from a Trivia Trap.
         /// </summary>
         public static bool dyingFromTriviaTrap = false;
@@ -74,6 +79,11 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         /// How much damage we've taken and should convert to DamageLink points.
         /// </summary>
         public static float DamageLinkHealth = 0f;
+        
+        /// <summary>
+        /// How strong the Knockback we send to the server in a KnockbackLink packet.
+        /// </summary>
+        public static Vector2 KnockbackLinkStrength = Vector2.zero;
 
         /// <summary>
         /// Initial set up of the player's object.
@@ -1285,6 +1295,14 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPostfix]
         [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
         static void CalculateTakenDamage() => DamageLinkHealth -= player.health;
+
+        // Handle Knockback Link sending.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
+        static void CreateKnockBackLink() => KnockbackLinkStrength = new(player.hurtKnockbackX, player.hurtKnockbackY);
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
+        static void EnableKnockBackLink() => canSendKnockbackLink = true;
 
         /// <summary>
         /// Handles activating the Potion Seller's Invisibility Cloak item mid stage.

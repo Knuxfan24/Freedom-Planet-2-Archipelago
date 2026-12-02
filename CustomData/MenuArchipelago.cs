@@ -80,6 +80,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 transform.GetChild(10).GetComponent<MenuOption>(),
                 transform.GetChild(11).GetComponent<MenuOption>(),
                 transform.GetChild(12).GetComponent<MenuOption>(),
+                transform.GetChild(13).GetComponent<MenuOption>(),
                 transform.GetChild(transform.childCount - 1).GetComponent<MenuOption>(),
             ];
 
@@ -375,15 +376,16 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     case 1: infoScript.info = "Overrides the RingLink setting in the player YAML."; break;
                     case 2: infoScript.info = "Overrides the TrapLink setting in the player YAML."; break;
                     case 3: infoScript.info = "Overrides the DamageLink setting in the player YAML."; break;
-                    case 4: infoScript.info = "Allows other Freedom Planet 2 players in the multiworld session to visually appear if in the same level. This option isn't particularly recommended, as it can be very wonky."; break;
-                    case 5: infoScript.info = "Pipes the Archipelago chat through to the game using cutscene text boxes.\n\nValid options are:\nDisabled - No chat messages will appear in game.\nChat Messages Only - Only messages from other players will appear in game.\nFull - All messages, including location checks and hints, will appear in game."; break;
-                    case 6: infoScript.info = "Sends out hints for items that can be purchased in the shops.\n\nValid options are:\nDisabled - Will never send hints from the shop.\nProgressive Items Only - Will only send hints for items that are tagged as progression.\nAll - Every item in the shop will be hinted."; break;
-                    case 7: infoScript.info = "Who's name should be displayed in the Shop.\n\nValid options are:\nNone - Doesn't display any name in the shop, like in the vanilla game.\nUs - Displays our own name.\nAnyone - Displays a random player's name."; break;
-                    case 8: infoScript.info = "The maximum difficulty level that the Trivia Trap can choose for its question."; break;
-                    case 9: infoScript.info = "How much information should be given when viewing an item in the shop or end of stage Star Card.\n\nValid options are:\nFull - Displays everything.\nFlags - Displays whether the item is progression or a trap.\nHidden - Only displays the name of the item's owner.\nNothing - No information is given about the item."; break;
-                    case 10: infoScript.info = "Displays the sprite for the item that will be given for opening a Chest or breaking an Item Box, adhering to the setting of Item Information."; break;
-                    case 11: infoScript.info = "Makes clearing a level in Fists of Frogs (accessible in the map's pause menu) send a random location hint."; break;
-                    case 12: infoScript.info = "Makes most text act like it does in the Super Mario 64 Archipelago, where certain characters are missing and thus replaced by whatever the previous character was."; break;
+                    case 4: infoScript.info = "Overrides the KnockbackLink setting in the player YAML."; break;
+                    case 5: infoScript.info = "Allows other Freedom Planet 2 players in the multiworld session to visually appear if in the same level. This option isn't particularly recommended, as it can be very wonky."; break;
+                    case 6: infoScript.info = "Pipes the Archipelago chat through to the game using cutscene text boxes.\n\nValid options are:\nDisabled - No chat messages will appear in game.\nChat Messages Only - Only messages from other players will appear in game.\nFull - All messages, including location checks and hints, will appear in game."; break;
+                    case 7: infoScript.info = "Sends out hints for items that can be purchased in the shops.\n\nValid options are:\nDisabled - Will never send hints from the shop.\nProgressive Items Only - Will only send hints for items that are tagged as progression.\nAll - Every item in the shop will be hinted."; break;
+                    case 8: infoScript.info = "Who's name should be displayed in the Shop.\n\nValid options are:\nNone - Doesn't display any name in the shop, like in the vanilla game.\nUs - Displays our own name.\nAnyone - Displays a random player's name."; break;
+                    case 9: infoScript.info = "The maximum difficulty level that the Trivia Trap can choose for its question."; break;
+                    case 10: infoScript.info = "How much information should be given when viewing an item in the shop or end of stage Star Card.\n\nValid options are:\nFull - Displays everything.\nFlags - Displays whether the item is progression or a trap.\nHidden - Only displays the name of the item's owner.\nNothing - No information is given about the item."; break;
+                    case 11: infoScript.info = "Displays the sprite for the item that will be given for opening a Chest or breaking an Item Box, adhering to the setting of Item Information."; break;
+                    case 12: infoScript.info = "Makes clearing a level in Fists of Frogs (accessible in the map's pause menu) send a random location hint."; break;
+                    case 13: infoScript.info = "Makes most text act like it does in the Super Mario 64 Archipelago, where certain characters are missing and thus replaced by whatever the previous character was."; break;
 
                     // This should never appear. If it does then I fucked up.
                     default: infoScript.info = "The programmer has a nap. Hold out! Programmer!"; break;
@@ -430,7 +432,15 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 4: // Remote Players.
+                    case 4: // Knockback Override.
+                        if (Plugin.configKnockbackLinkOverride.Value < 1)
+                        {
+                            Plugin.configKnockbackLinkOverride.Value++;
+                            FPAudio.PlayMenuSfx(11);
+                            cursor.Refresh(20f);
+                        }
+                        break;
+                    case 5: // Remote Players.
                         if (!Plugin.configRemotePlayers.Value)
                         {
                             Plugin.configRemotePlayers.Value = true;
@@ -438,7 +448,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 5: // Chat Piping.
+                    case 6: // Chat Piping.
                         if (Plugin.configChat.Value < 2)
                         {
                             Plugin.configChat.Value++;
@@ -446,7 +456,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 6: // Shop Hints.
+                    case 7: // Shop Hints.
                         if (Plugin.configShopHints.Value < 2)
                         {
                             Plugin.configShopHints.Value++;
@@ -454,7 +464,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 7: // Shop Owner.
+                    case 8: // Shop Owner.
                         if (Plugin.configShopOwner.Value < 2)
                         {
                             Plugin.configShopOwner.Value++;
@@ -462,7 +472,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 8: // Trivia Trap Difficulty.
+                    case 9: // Trivia Trap Difficulty.
                         if (Plugin.configTriviaDifficulty.Value < 2)
                         {
                             Plugin.configTriviaDifficulty.Value++;
@@ -470,7 +480,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 9: // Item Information.
+                    case 10: // Item Information.
                         if (Plugin.configItemInfo.Value < 3)
                         {
                             Plugin.configItemInfo.Value++;
@@ -478,7 +488,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 10: // Item Box/Chest Display.
+                    case 11: // Item Box/Chest Display.
                         if (!Plugin.configItemBoxDisplay.Value)
                         {
                             Plugin.configItemBoxDisplay.Value = true;
@@ -486,7 +496,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 11: // Fists of Frog Hints.
+                    case 12: // Fists of Frog Hints.
                         if (!Plugin.configFoFHints.Value)
                         {
                             Plugin.configFoFHints.Value = true;
@@ -494,7 +504,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 12: // Super Mario 64 Text.
+                    case 13: // Super Mario 64 Text.
                         if (!Plugin.configSM64Text.Value)
                         {
                             Plugin.configSM64Text.Value = true;
@@ -540,7 +550,15 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 4: // Remote Players.
+                    case 4: // KnockbackLink Override.
+                        if (Plugin.configKnockbackLinkOverride.Value > -1)
+                        {
+                            Plugin.configKnockbackLinkOverride.Value--;
+                            FPAudio.PlayMenuSfx(11);
+                            cursor.Refresh(20f);
+                        }
+                        break;
+                    case 5: // Remote Players.
                         if (Plugin.configRemotePlayers.Value)
                         {
                             Plugin.configRemotePlayers.Value = false;
@@ -548,7 +566,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 5: // Chat Piping.
+                    case 6: // Chat Piping.
                         if (Plugin.configChat.Value > 0)
                         {
                             Plugin.configChat.Value--;
@@ -556,7 +574,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 6: // Shop Hints.
+                    case 7: // Shop Hints.
                         if (Plugin.configShopHints.Value > 0)
                         {
                             Plugin.configShopHints.Value--;
@@ -564,7 +582,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 7: // Shop Owner.
+                    case 8: // Shop Owner.
                         if (Plugin.configShopOwner.Value > 0)
                         {
                             Plugin.configShopOwner.Value--;
@@ -572,7 +590,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 8: // Trivia Trap Difficulty.
+                    case 9: // Trivia Trap Difficulty.
                         if (Plugin.configTriviaDifficulty.Value > 0)
                         {
                             Plugin.configTriviaDifficulty.Value--;
@@ -580,7 +598,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 9: // Item Information.
+                    case 10: // Item Information.
                         if (Plugin.configItemInfo.Value > 0)
                         {
                             Plugin.configItemInfo.Value--;
@@ -588,7 +606,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 10: // Item Box/Chest Display.
+                    case 11: // Item Box/Chest Display.
                         if (Plugin.configItemBoxDisplay.Value)
                         {
                             Plugin.configItemBoxDisplay.Value = false;
@@ -596,7 +614,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 11: // Fists of Frog Hints.
+                    case 12: // Fists of Frog Hints.
                         if (Plugin.configFoFHints.Value)
                         {
                             Plugin.configFoFHints.Value = false;
@@ -604,7 +622,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                             cursor.Refresh(20f);
                         }
                         break;
-                    case 12: // Super Mario 64 Text.
+                    case 13: // Super Mario 64 Text.
                         if (Plugin.configSM64Text.Value)
                         {
                             Plugin.configSM64Text.Value = false;
@@ -710,6 +728,26 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                         break;
                 }
 
+                // Enable or Disable DamageLink depending on the value of its slider.
+                switch (Plugin.configKnockbackLinkOverride.Value)
+                {
+                    case -1:
+                        Plugin.slotData["knockback_link"] = Plugin.SlotDataTrapLink;
+                        if (Plugin.SlotDataDeathLink == 0) tags.Remove("KnockbackLink");
+                        else tags.Add("KnockbackLink");
+                        break;
+
+                    case 0:
+                        Plugin.slotData["knockback_link"] = Plugin.configDeathLinkOverride.Value;
+                        tags.Remove("KnockbackLink");
+                        break;
+
+                    case 1:
+                        Plugin.slotData["knockback_link"] = Plugin.configDeathLinkOverride.Value;
+                        tags.Add("KnockbackLink");
+                        break;
+                }
+
                 // Push our tags to our slot, making sure there's no duplicates.
                 Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. tags.Distinct()]);
 
@@ -767,64 +805,71 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 case 1: pfSliderBar[3].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[3].textMesh.text = "Enabled"; break;
             }
 
+            switch (Plugin.configKnockbackLinkOverride.Value)
+            {
+                case -1: pfSliderBar[4].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[4].textMesh.text = "YAML"; break;
+                case 0: pfSliderBar[4].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[4].textMesh.text = "Disabled"; break;
+                case 1: pfSliderBar[4].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[4].textMesh.text = "Enabled"; break;
+            }
+
             switch (Plugin.configRemotePlayers.Value)
             {
-                case false: pfSliderBar[4].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[4].textMesh.text = "Disabled"; break;
-                case true: pfSliderBar[4].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[4].textMesh.text = "Enabled"; break;
+                case false: pfSliderBar[5].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[5].textMesh.text = "Disabled"; break;
+                case true: pfSliderBar[5].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[5].textMesh.text = "Enabled"; break;
             }
 
             switch (Plugin.configChat.Value)
             {
-                case 0: pfSliderBar[5].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[5].textMesh.text = "Disabled"; break;
-                case 1: pfSliderBar[5].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[5].textMesh.text = "Chat Only"; break;
-                case 2: pfSliderBar[5].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[5].textMesh.text = "Full"; break;
+                case 0: pfSliderBar[6].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[6].textMesh.text = "Disabled"; break;
+                case 1: pfSliderBar[6].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[6].textMesh.text = "Chat Only"; break;
+                case 2: pfSliderBar[6].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[6].textMesh.text = "Full"; break;
             }
 
             switch (Plugin.configShopHints.Value)
             {
-                case 0: pfSliderBar[6].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[6].textMesh.text = "Disabled"; break;
-                case 1: pfSliderBar[6].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[6].textMesh.text = "Prog. Only"; break;
-                case 2: pfSliderBar[6].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[6].textMesh.text = "All"; break;
+                case 0: pfSliderBar[7].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[7].textMesh.text = "Disabled"; break;
+                case 1: pfSliderBar[7].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[7].textMesh.text = "Prog. Only"; break;
+                case 2: pfSliderBar[7].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[7].textMesh.text = "All"; break;
             }
 
             switch (Plugin.configShopOwner.Value)
             {
-                case 0: pfSliderBar[7].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[7].textMesh.text = "None"; break;
-                case 1: pfSliderBar[7].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[7].textMesh.text = "Us"; break;
-                case 2: pfSliderBar[7].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[7].textMesh.text = "Anyone"; break;
+                case 0: pfSliderBar[8].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[8].textMesh.text = "None"; break;
+                case 1: pfSliderBar[8].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[8].textMesh.text = "Us"; break;
+                case 2: pfSliderBar[8].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[8].textMesh.text = "Anyone"; break;
             }
 
             switch (Plugin.configTriviaDifficulty.Value)
             {
-                case 0: pfSliderBar[8].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[8].textMesh.text = "Easy"; break;
-                case 1: pfSliderBar[8].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[8].textMesh.text = "Medium"; break;
-                case 2: pfSliderBar[8].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[8].textMesh.text = "Hard"; break;
+                case 0: pfSliderBar[9].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[9].textMesh.text = "Easy"; break;
+                case 1: pfSliderBar[9].transform.localPosition = new Vector3(272, 0, -1); pfSliderText[9].textMesh.text = "Medium"; break;
+                case 2: pfSliderBar[9].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[9].textMesh.text = "Hard"; break;
             }
 
             switch (Plugin.configItemInfo.Value)
             {
-                case 0: pfSliderBar[9].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[9].textMesh.text = "Full"; break;
-                case 1: pfSliderBar[9].transform.localPosition = new Vector3(256, 0, -1); pfSliderText[9].textMesh.text = "Flags"; break;
-                case 2: pfSliderBar[9].transform.localPosition = new Vector3(288, 0, -1); pfSliderText[9].textMesh.text = "Hidden"; break;
-                case 3: pfSliderBar[9].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[9].textMesh.text = "Nothing"; break;
+                case 0: pfSliderBar[10].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[10].textMesh.text = "Full"; break;
+                case 1: pfSliderBar[10].transform.localPosition = new Vector3(256, 0, -1); pfSliderText[10].textMesh.text = "Flags"; break;
+                case 2: pfSliderBar[10].transform.localPosition = new Vector3(288, 0, -1); pfSliderText[10].textMesh.text = "Hidden"; break;
+                case 3: pfSliderBar[10].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[10].textMesh.text = "Nothing"; break;
             }
 
             switch (Plugin.configItemBoxDisplay.Value)
-            {
-                case false: pfSliderBar[10].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[10].textMesh.text = "Disabled"; break;
-                case true: pfSliderBar[10].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[10].textMesh.text = "Enabled"; break;
-            }
-
-            switch (Plugin.configFoFHints.Value)
             {
                 case false: pfSliderBar[11].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[11].textMesh.text = "Disabled"; break;
                 case true: pfSliderBar[11].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[11].textMesh.text = "Enabled"; break;
             }
 
-            switch (Plugin.configSM64Text.Value)
+            switch (Plugin.configFoFHints.Value)
             {
                 case false: pfSliderBar[12].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[12].textMesh.text = "Disabled"; break;
                 case true: pfSliderBar[12].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[12].textMesh.text = "Enabled"; break;
+            }
+
+            switch (Plugin.configSM64Text.Value)
+            {
+                case false: pfSliderBar[13].transform.localPosition = new Vector3(224, 0, -1); pfSliderText[13].textMesh.text = "Disabled"; break;
+                case true: pfSliderBar[13].transform.localPosition = new Vector3(320, 0, -1); pfSliderText[13].textMesh.text = "Enabled"; break;
             }
 
             // Move the scroll bar using the original game's maths.
