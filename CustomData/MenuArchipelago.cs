@@ -647,10 +647,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 List<string> tags = [.. Plugin.session.ConnectionInfo.Tags];
 
                 // Enable or Disable DeathLink depending on the value of its slider.
-                switch (Plugin.configRingLinkOverride.Value)
+                switch (Plugin.configDeathLinkOverride.Value)
                 {
                     case -1:
-                        Plugin.slotData["death_link"] = Plugin.SlotDataRingLink;
+                        Plugin.slotData["death_link"] = Plugin.SlotDataDeathLink;
                         if (Plugin.SlotDataDeathLink == 0) tags.Remove("DeathLink");
                         else tags.Add("DeathLink");
                         break;
@@ -661,6 +661,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                         break;
 
                     case 1:
+                    case 2:
                         Plugin.slotData["death_link"] = Plugin.configDeathLinkOverride.Value;
                         tags.Add("DeathLink");
                         break;
