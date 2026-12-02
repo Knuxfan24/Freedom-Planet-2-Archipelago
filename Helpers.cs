@@ -1151,11 +1151,13 @@ namespace Freedom_Planet_2_Archipelago
                 FPPlayerPatcher.CreateChestTracers();
 
             // Check if the Weapon's Core access flag isn't set and that we have enough items to access it.
-            if (!Plugin.save.WeaponsCoreAccess && Plugin.save.StarCardCount >= 32 && Plugin.save.TimeCapsuleCount >= 13)
+            if (!Plugin.save.WeaponsCoreAccess && Plugin.save.StarCardCount >= 32)
             {
-                // Determine if Weapon's Core's chapter is unlocked.
+                // Determine if the Bakunawa chapter is unlocked (and if Weapon's Core is the goal, if we have enough Time Capsules).
                 bool shouldPlay = true;
                 if ((long)Plugin.slotData["chapters"] != 2 && !Plugin.save.StageUnlocks[23])
+                    shouldPlay = false;
+                if ((long)Plugin.slotData["goal"] == 1 && Plugin.save.TimeCapsuleCount < 13)
                     shouldPlay = false;
 
                 // Check if we should play the Weapon's Core lines.
