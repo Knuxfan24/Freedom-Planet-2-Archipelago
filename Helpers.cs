@@ -1224,14 +1224,16 @@ namespace Freedom_Planet_2_Archipelago
                                 // Check that this stage isn't set to only show health.
                                 if (!hud.onlyShowHealth)
                                 {
+                                    // Don't bother spawning the timer if the limit's already been passed.
                                     if (FPSaveManager.GetStageParTime(FPStage.currentStage.stageID) - (FPStage.currentStage.minutes * 6000 + FPStage.currentStage.seconds * 100 + FPStage.currentStage.milliSeconds) < 0)
                                     {
                                         Plugin.sentMessageQueue.Add("But the Time Limit has already elapsed.");
                                         return;
                                     }
 
-                                    // Instantiate the time limit prefab from the HUD and parent it to it.
+                                    // Instantiate the time limit prefab from the HUD and parent it to it, offseting its position by the HUD's own.
                                     GameObject timeLimit = UnityEngine.GameObject.Instantiate(hud.pfHudTimeLimit);
+                                    timeLimit.transform.position = new(timeLimit.transform.position.x + hud.transform.position.x, timeLimit.transform.position.y + hud.transform.position.y, timeLimit.transform.position.z + hud.transform.position.z);
                                     timeLimit.transform.parent = hud.transform;
 
                                     // Update the HUD's reference to the bar.
@@ -1244,8 +1246,8 @@ namespace Freedom_Planet_2_Archipelago
                                     // Loop through the six digits in the timer.
                                     for (int digitIndex = 0; digitIndex <= 5; digitIndex++)
                                     {
-                                        // Instantiate the time limit digit prefab from the HUD and parent it to it.
-                                        timeLimit = UnityEngine.GameObject.Instantiate(hud.pfHudTimeLimitDigit, new Vector3(xPositions[digitIndex], -62f, 0f), default);
+                                        // Instantiate the time limit digit prefab from the HUD and parent it to it, offseting the Y position by the HUD's own.
+                                        timeLimit = UnityEngine.GameObject.Instantiate(hud.pfHudTimeLimitDigit, new Vector3(xPositions[digitIndex], hud.transform.position.y - 62f, 0f), default);
                                         timeLimit.transform.parent = hud.transform;
 
                                         // Add this digit to our array.
