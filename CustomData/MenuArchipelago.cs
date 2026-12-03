@@ -1,65 +1,34 @@
-﻿// TODO: Understand how the original code works and clean it up properly.
+﻿// TODO: Understand how the original code works and format it in my style.
 // TODO: Make better icons for some options.
 
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
     public class MenuArchipelago : MonoBehaviour
     {
-        public FPObjectState state;
-
-        [Header("Prefabs")]
-        public MenuCursor cursor;
-
-        public MenuOption[] menuOptions;
-
-        public MenuText[] pfText;
-
+        private FPObjectState state;
+        private MenuCursor cursor;
+        private MenuOption[] menuOptions;
+        private MenuText[] pfText;
         private GameObject[] pfSliderBar;
-
         private MenuText[] pfSliderText;
-
         private SpriteRenderer[][] pfSpriteRenderers;
-
         private MenuText[][] pfMenuTexts;
-
-        [Header("Layout")]
-        public float upperFullVisibilityValue = -98;
-
-        public float upperNoVisibilityOffset = 26;
-
-        public float lowerFullVisibilityValue = -228;
-
-        public float lowerNoVisibilityOffset = -26;
-
+        private readonly float upperFullVisibilityValue = -98;
+        private readonly float upperNoVisibilityOffset = 26;
+        private readonly float lowerFullVisibilityValue = -228;
+        private readonly float lowerNoVisibilityOffset = -26;
         private float yButtonShift;
-
         private float yCursorTarget;
-
-        public GameObject scrollbar;
-
-        public float scrollbarMaxDistance = -118;
-
+        private GameObject scrollbar;
+        private readonly float scrollbarMaxDistance = -118;
         private float scrollbarStart;
-
-        [Header("Menus")]
         public MenuSettings sourceMenu;
-
         public bool infoActive;
-
-        private int menuSelection;
-
+        private int menuSelection = 0;
         private int lastSettingMenuSelection;
-
         private bool menuSelectionChanged;
-
-        private int buttonCount;
-
-        private int buttonActiveOptionsCount;
-
         private bool movedToOkayThisFrame;
-
         private bool movedToOkayWithCancel;
-
         private float genericTimer;
 
         private void Start()
@@ -88,118 +57,68 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             scrollbar = transform.GetChild(transform.childCount - 2).gameObject;
             cursor = transform.GetChild(transform.childCount - 3).GetComponent<MenuCursor>();
 
-
-            buttonCount = menuOptions.Length;
-            menuSelection = 0;
+            // Create the arrays for the visual elements.
             pfSliderBar = new GameObject[menuOptions.Length - 1];
             pfSliderText = new MenuText[menuOptions.Length - 1];
             pfSpriteRenderers = new SpriteRenderer[menuOptions.Length - 1][];
             pfMenuTexts = new MenuText[menuOptions.Length - 1][];
-            for (int i = 0; i < menuOptions.Length; i++)
+            
+            // Loop through and get the slider elements for each option.
+            for (int optionIndex = 0; optionIndex < menuOptions.Length; optionIndex++)
             {
-                Transform transform = menuOptions[i].transform.Find("slider");
-                if (transform != null)
+                // Get this option's slider.
+                Transform slider = menuOptions[optionIndex].transform.Find("slider");
+                if (slider != null)
+                    pfSliderBar[optionIndex] = slider.gameObject;
+
+                // Get this option's slider label.
+                Transform sliderLabel = menuOptions[optionIndex].transform.Find("slidertext");
+                if (sliderLabel != null)
+                    pfSliderText[optionIndex] = sliderLabel.GetComponent<MenuText>();
+
+                // Disable this option's highlight.
+                menuOptions[optionIndex].textbox?.SetActive(false);
+
+                // Get the sprite renderers and option labels for the actual options (ignoring the last one, which is the close button).
+                if (optionIndex < menuOptions.Length - 1)
                 {
-                    pfSliderBar[i] = transform.gameObject;
-                }
-                Transform transform2 = menuOptions[i].transform.Find("slidertext");
-                if (transform2 != null)
-                {
-                    pfSliderText[i] = transform2.GetComponent<MenuText>();
-                }
-                if (menuOptions[i].textbox != null)
-                {
-                    menuOptions[i].textbox.SetActive(false);
+                    pfSpriteRenderers[optionIndex] = menuOptions[optionIndex].gameObject.GetComponentsInChildren<SpriteRenderer>(true);
+                    pfMenuTexts[optionIndex] = menuOptions[optionIndex].gameObject.GetComponentsInChildren<MenuText>(true);
                 }
             }
-            for (int j = 0; j < menuOptions.Length - 1; j++)
-            {
-                pfSpriteRenderers[j] = menuOptions[j].gameObject.GetComponentsInChildren<SpriteRenderer>(true);
-                pfMenuTexts[j] = menuOptions[j].gameObject.GetComponentsInChildren<MenuText>(true);
-            }
-            for (int l = 0; l < buttonCount - 1; l++)
-            {
-                if (menuOptions[l].gameObject.activeSelf)
-                {
-                    buttonActiveOptionsCount++;
-                }
-            }
-            for (int m = 0; m < buttonCount; m++)
-            {
-                if (menuOptions[m].gameObject.activeSelf)
-                {
-                    menuSelection = m;
-                    break;
-                }
-            }
+
+            // Set the scrollbar's start position to its current location, assuming it exists.
             if (scrollbar != null)
-            {
                 scrollbarStart = scrollbar.transform.localPosition.y;
-            }
+
+            // Set up the transparency for the options in the list, update the menu's position and the slider values.
             UpdateMenuPosition();
-            for (int n = 0; n < buttonCount - 1; n++)
-            {
-                UpdateMenuOptionTransparency(n);
-            }
+            for (int optionIndex = 0; optionIndex < menuOptions.Length - 1; optionIndex++)
+                UpdateMenuOptionTransparency(optionIndex);
             UpdateSliders();
-            lastSettingMenuSelection = menuSelection;
+
+            // Go to the main state.
             state = State_Main;
         }
 
-        private int GetSelectedButtonIndexAmongActive() => GetSelectedButtonIndexAmongActive(menuSelection);
-
-        private int GetSelectedButtonIndexAmongActive(int selectedIndex)
+        private int GetSelectedButtonIndexAmongActive()
         {
-            int i = 0;
-            int num = menuOptions.Length - 1;
-            int num2 = 0;
-            for (; i < num && i < selectedIndex; i++)
-            {
+            int selectedIndex = 0;
+
+            for (int i = 0; i < menuOptions.Length - 1 && i < menuSelection; i++)
                 if (menuOptions[i].gameObject.activeSelf)
-                {
-                    num2++;
-                }
-            }
-            return num2;
-        }
+                    selectedIndex++;
 
-        private void HideMenuOption(int optionIndex)
-        {
-            if (0 > optionIndex || optionIndex >= buttonCount)
-            {
-                return;
-            }
-            menuOptions[optionIndex].gameObject.SetActive(false);
-            if (optionIndex < buttonCount - 1)
-            {
-                float num = menuOptions[optionIndex].transform.localPosition.y - menuOptions[optionIndex + 1].transform.localPosition.y;
-                for (int i = optionIndex + 1; i < buttonCount - 1; i++)
-                {
-                    menuOptions[i].start.y += num;
-                    menuOptions[i].transform.localPosition = new Vector3(menuOptions[i].transform.localPosition.x, menuOptions[i].transform.localPosition.y + num, menuOptions[i].transform.localPosition.z);
-                }
-            }
-        }
-
-        public void ResetMenuPosition()
-        {
-            for (int i = 0; i < buttonCount; i++)
-            {
-                float x = menuOptions[i].start.x;
-                float y = menuOptions[i].start.y;
-                float z = menuOptions[i].transform.position.z;
-                menuOptions[i].transform.position = new Vector3(x, y, z);
-            }
+            return selectedIndex;
         }
 
         private void UpdateMenuPosition()
         {
-            for (int i = 0; i < buttonCount; i++)
-            {
+            for (int i = 0; i < menuOptions.Length; i++)
                 menuOptions[i].selected = i == menuSelection;
-            }
+
             yCursorTarget = menuOptions[menuSelection].transform.localPosition.y;
-            if (menuSelection < buttonCount - 1)
+            if (menuSelection < menuOptions.Length - 1)
             {
                 if (yCursorTarget < lowerFullVisibilityValue)
                 {
@@ -227,7 +146,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 {
                     num2 = yButtonShift;
                 }
-                for (int j = 0; j < buttonCount - 1; j++)
+                for (int j = 0; j < menuOptions.Length - 1; j++)
                 {
                     menuOptions[j].transform.localPosition = new Vector3(menuOptions[j].transform.localPosition.x, menuOptions[j].transform.localPosition.y + num2, menuOptions[j].transform.localPosition.z);
                     menuOptions[j].start.y += num2;
@@ -239,10 +158,9 @@ namespace Freedom_Planet_2_Archipelago.CustomData
 
         private void UpdateMenuOptionTransparency(int index)
         {
-            if (0 > index || index >= buttonCount - 1)
-            {
+            if (0 > index || index >= menuOptions.Length - 1)
                 return;
-            }
+
             float y = menuOptions[index].transform.localPosition.y;
             float a = 1f;
             if (upperFullVisibilityValue < y)
@@ -286,7 +204,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             if (FPStage.menuInput.up)
             {
                 menuSelectionChanged = true;
-                if (menuSelection == buttonCount - 1)
+                if (menuSelection == menuOptions.Length - 1)
                 {
                     if (movedToOkayWithCancel)
                     {
@@ -305,14 +223,14 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 }
                 if (menuSelection < 0)
                 {
-                    menuSelection = buttonCount - 1;
+                    menuSelection = menuOptions.Length - 1;
                 }
                 FPAudio.PlayMenuSfx(1);
             }
             else if (FPStage.menuInput.down)
             {
                 menuSelectionChanged = true;
-                if (menuSelection >= buttonCount - 1)
+                if (menuSelection >= menuOptions.Length - 1)
                 {
                     if (movedToOkayWithCancel)
                     {
@@ -326,25 +244,25 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 }
                 else
                 {
-                    if (menuSelection < buttonCount - 1)
+                    if (menuSelection < menuOptions.Length - 1)
                     {
                         lastSettingMenuSelection = menuSelection;
                     }
                     menuSelection++;
                 }
-                if (menuSelection > buttonCount - 1)
+                if (menuSelection > menuOptions.Length - 1)
                 {
-                    menuSelection = buttonCount - 1;
+                    menuSelection = menuOptions.Length - 1;
                 }
                 FPAudio.PlayMenuSfx(1);
             }
 
             // If cancel is pressed and we're not highlighting the close button, then move to it and set the delay values.
-            else if (FPStage.menuInput.cancel && menuSelection < buttonCount - 1)
+            else if (FPStage.menuInput.cancel && menuSelection < menuOptions.Length - 1)
             {
                 menuSelectionChanged = true;
                 lastSettingMenuSelection = menuSelection;
-                menuSelection = buttonCount - 1;
+                menuSelection = menuOptions.Length - 1;
                 movedToOkayWithCancel = true;
                 movedToOkayThisFrame = true;
                 genericTimer = 10f;
@@ -352,7 +270,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             }
 
             // Check if the confirm button is pressed and the quit button isn't selected.
-            else if (FPStage.menuInput.confirm && menuSelection < buttonCount - 1)
+            else if (FPStage.menuInput.confirm && menuSelection < menuOptions.Length - 1)
             {
                 // Create the info panel and add the script to it, setting the source menu to this settings menu.
                 GameObject infoMenu = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("APConfigDescription"));
@@ -638,7 +556,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 genericTimer -= FPStage.frame;
 
             // Check if we're pressing the close button.
-            if (menuSelection == buttonCount - 1 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel) && !movedToOkayThisFrame)
+            if (menuSelection == menuOptions.Length - 1 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel) && !movedToOkayThisFrame)
             {
                 // Move the source menu back onto the screen.
                 sourceMenu?.transform.localPosition = new Vector3(0f, 0f, 0f);
@@ -801,17 +719,26 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             }
 
             // Move the scroll bar using the original game's maths.
-            if (scrollbar != null && 0 <= menuSelection && menuSelection < buttonCount - 1)
-                scrollbar.transform.localPosition = new Vector3(scrollbar.transform.localPosition.x, scrollbarStart + scrollbarMaxDistance * ((float)GetSelectedButtonIndexAmongActive() / (float)Mathf.Max(buttonActiveOptionsCount - 1, 1)), scrollbar.transform.localPosition.z);
+            if (scrollbar != null && 0 <= menuSelection && menuSelection < menuOptions.Length - 1)
+                scrollbar.transform.localPosition = new Vector3(scrollbar.transform.localPosition.x, scrollbarStart + scrollbarMaxDistance * ((float)GetSelectedButtonIndexAmongActive() / (float)Mathf.Max(menuOptions.Length - 2, 1)), scrollbar.transform.localPosition.z);
         }
     }
 
     public class MenuArchipelagoInfo : MonoBehaviour
     {
+        /// <summary>
+        /// This information box's state.
+        /// </summary>
         public FPObjectState state;
 
+        /// <summary>
+        /// The menu that spawned this information box.
+        /// </summary>
         public MenuArchipelago sourceMenu;
 
+        /// <summary>
+        /// The text this information box should display.
+        /// </summary>
         public string info;
 
         private void Start()
