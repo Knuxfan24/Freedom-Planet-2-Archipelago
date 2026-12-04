@@ -213,8 +213,37 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Play the "Bzzt! Wrong!" voice line.
             FPAudio.PlaySfx(Plugin.apAssetBundle.LoadAsset<AudioClip>("FP2_Zao_S10_06_aptrim"));
 
-            // Force run the player's crush action to kill them.
-            FPPlayerPatcher.player.Action_Crush();
+            // Check if the player airship exists.
+            if (PlayerShipPatcher.player != null)
+            {
+                // Check if the airship is active, should always be in theory but just in case.
+                if (PlayerShipPatcher.player.gameObject.activeSelf)
+                {
+                    // Set the player's life count to 0, as the airship seems to always revive, then force it into the death state.
+                    FPPlayerPatcher.player.lives = 0;
+                    PlayerShipPatcher.player.state = (FPObjectState)Delegate.CreateDelegate(typeof(FPObjectState), PlayerShipPatcher.player, PlayerShipPatcher.DeathState);
+                }
+                // If its not active, then force crush the player instead.
+                else
+                {
+                    FPPlayerPatcher.player.Action_Crush();
+                }
+            }
+
+            // If the airship doesn't exist, then check for the BFF2000.
+            else if (PlayerBFF2000Patcher.player != null)
+            {
+                // Check that the BFF2000 object is active (it starts inactive in Nalao Lake) and force it into the death state if so.
+                if (PlayerBFF2000Patcher.player.gameObject.activeSelf)
+                    PlayerBFF2000Patcher.player.state = (FPObjectState)Delegate.CreateDelegate(typeof(FPObjectState), PlayerBFF2000Patcher.player, PlayerBFF2000Patcher.DeathState);
+                // If its not active, then force crush the player instead.
+                else
+                    FPPlayerPatcher.player.Action_Crush();
+            }
+
+            // If neither the Airship or BFF2000 exist, then force crush the player.
+            else
+                FPPlayerPatcher.player.Action_Crush();
 
             // Remove the trivia trap flag.
             Plugin.TriviaTrap = false;

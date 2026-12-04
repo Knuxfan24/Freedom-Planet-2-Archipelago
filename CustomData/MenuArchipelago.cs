@@ -1,6 +1,5 @@
 ﻿// TODO: Understand how the original code works and format it in my style.
 // TODO: Make better icons for some options.
-
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
     public class MenuArchipelago : MonoBehaviour
@@ -8,7 +7,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         private FPObjectState state;
         private MenuCursor cursor;
         private MenuOption[] menuOptions;
-        private MenuText[] pfText;
         private GameObject[] pfSliderBar;
         private MenuText[] pfSliderText;
         private SpriteRenderer[][] pfSpriteRenderers;
@@ -112,6 +110,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             return selectedIndex;
         }
 
+        // TODO: Format and tidy up this.
         private void UpdateMenuPosition()
         {
             for (int i = 0; i < menuOptions.Length; i++)
@@ -156,6 +155,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             }
         }
 
+        // TODO: Format and tidy up this.
         private void UpdateMenuOptionTransparency(int index)
         {
             if (0 > index || index >= menuOptions.Length - 1)
@@ -197,6 +197,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 state();
         }
 
+        // TODO: Format and tidy up this.
         private void State_Main()
         {
             menuSelectionChanged = false;

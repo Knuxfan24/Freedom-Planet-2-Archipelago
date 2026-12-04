@@ -1,4 +1,6 @@
-﻿namespace Freedom_Planet_2_Archipelago.Patchers
+﻿using System.Reflection;
+
+namespace Freedom_Planet_2_Archipelago.Patchers
 {
     internal class PlayerShipPatcher
     {
@@ -6,6 +8,9 @@
         /// Holds a reference to the player's object.
         /// </summary>
         public static PlayerShip player;
+
+        // Reference to the Death state, as its private.
+        public static readonly MethodInfo DeathState = typeof(PlayerShip).GetMethod("State_Death", BindingFlags.NonPublic | BindingFlags.Instance);
 
         /// <summary>
         /// Stores the PlayerShip object so that the regular DeathLink receiver can check for it.

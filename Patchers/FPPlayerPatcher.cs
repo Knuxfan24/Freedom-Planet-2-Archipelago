@@ -397,9 +397,17 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         static void ReceiveDeathLink()
         {
             // Check that the stage has finished loading and that we have a DeathLink waiting.
-            // Also check that we don't have a PlayerShip or PlayerBFF2000 object, as we handle the DeathLink seperately in those.
-            if (FPStage.objectsRegistered && hasBufferedDeathLink && PlayerShipPatcher.player == null && PlayerBFF2000Patcher.player == null)
+            if (FPStage.objectsRegistered && hasBufferedDeathLink)
             {
+                // Check for an active airship or BFF2000 object and abort if we find one, as those handle DeathLinks differently.
+                if (PlayerShipPatcher.player != null)
+                    if (PlayerShipPatcher.player.gameObject.activeSelf)
+                        return;
+
+                if (PlayerBFF2000Patcher.player != null)
+                    if (PlayerBFF2000Patcher.player.gameObject.activeSelf)
+                        return;
+
                 // Turn off our can send flag so we don't send a DeathLink of our own.
                 canSendDeathLink = false;
 
