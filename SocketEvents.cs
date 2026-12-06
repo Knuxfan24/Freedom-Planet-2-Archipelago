@@ -42,6 +42,7 @@ namespace Freedom_Planet_2_Archipelago
             "$ got Crossworlded.", // Reference to Sonic Racing CrossWorlds.
             "$ fired the laser.", // Reference to both Freedom Planet 2 itself and to System Shock.
             "$ removed their OS Chip.", // Reference to NieR Automata.
+            "$ got bubbleised.", // Reference to Rayman Origins and Legends.
         ];
 
         /// <summary>
@@ -57,7 +58,7 @@ namespace Freedom_Planet_2_Archipelago
             { "Army Trap", ["Spike Ball Trap"] },
             { "Attraction Breakdown Trap", [] },
             { "Attraction Voucher Trap", [] },
-            { "Bald Trap", [] },
+            { "Bald Trap", ["Invisibility Cloak"] },
             { "Banana Peel Trap", ["Pie Trap"] },
             { "Banana Trap", ["Pie Trap"] },
             { "Banner Trap", ["Double Damage"] },
@@ -69,7 +70,7 @@ namespace Freedom_Planet_2_Archipelago
             { "Bomb", ["Spike Ball Trap", "Items To Bombs"] },
             { "Bomb Trap", ["Spike Ball Trap", "Items To Bombs"] },
             { "Bonk Trap", ["Pie Trap"] },
-            { "Breakout Trap", [] },
+            { "Breakout Trap", ["Wordle Trap", "Trivia Trap"] },
             { "Bubble Trap", ["Pie Trap"] },
             { "Bullet Time Trap", ["PowerPoint Trap"] },
             { "Burger Hat Trap", ["Syntax Jumpscare Trap"] },

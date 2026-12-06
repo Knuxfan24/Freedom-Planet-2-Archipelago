@@ -1,4 +1,4 @@
-﻿// TODO: Understand how the original code works and format it in my style.
+﻿// TODO: Understand how the original code works and format it in my style. Mostly done this, just a bit more tidying and understand to do.
 // TODO: Make better icons for some options.
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
@@ -25,9 +25,9 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         private int menuSelection = 0;
         private int lastSettingMenuSelection;
         private bool menuSelectionChanged;
-        private bool movedToOkayThisFrame;
-        private bool movedToOkayWithCancel;
-        private float genericTimer;
+        private bool movedToCloseThisFrame;
+        private bool movedToCloseWithCancel;
+        private float genericTimer; // TODO: Can this timer be thrown out? It's only ever set and subtracted, never used?
 
         private void Start()
         {
@@ -110,81 +110,85 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             return selectedIndex;
         }
 
-        // TODO: Format and tidy up this.
         private void UpdateMenuPosition()
         {
-            for (int i = 0; i < menuOptions.Length; i++)
-                menuOptions[i].selected = i == menuSelection;
+            // Toggle the selected flag on the options depending on menu selection.
+            for (int optionIndex = 0; optionIndex < menuOptions.Length; optionIndex++)
+                menuOptions[optionIndex].selected = optionIndex == menuSelection;
 
+            // Set the target for the cursor to the y position of the selected option.
             yCursorTarget = menuOptions[menuSelection].transform.localPosition.y;
+
+            // Check if we don't have the close button highlighted.
             if (menuSelection < menuOptions.Length - 1)
             {
+                // Update the yButtonShift and yCursorTarget values based on the full visibility values.
                 if (yCursorTarget < lowerFullVisibilityValue)
                 {
                     if (menuSelectionChanged)
-                    {
                         yButtonShift += lowerFullVisibilityValue - yCursorTarget;
-                    }
+
                     yCursorTarget = lowerFullVisibilityValue;
                 }
                 if (yCursorTarget > upperFullVisibilityValue)
                 {
                     if (menuSelectionChanged)
-                    {
                         yButtonShift += upperFullVisibilityValue - yCursorTarget;
-                    }
+
                     yCursorTarget = upperFullVisibilityValue;
                 }
             }
+
+            // Update the cursor's position.
             cursor.transform.position = new Vector3(menuOptions[menuSelection].transform.position.x - 24f, yCursorTarget, menuOptions[menuSelection].transform.position.z);
+
+            // Update each option's position for scrolling.
+            // TODO: Properly understand what the maths here is for.
             if (Mathf.Abs(yButtonShift) > 0f)
             {
-                float num = 5f * FPStage.frameScale;
-                float num2 = yButtonShift * (num - 1f) / num;
+                float multipliedFrameScale = 5f * FPStage.frameScale;
+                float yOffset = yButtonShift * (multipliedFrameScale - 1f) / multipliedFrameScale;
+
                 if (Mathf.Abs(yButtonShift) < 0.25f)
+                    yOffset = yButtonShift;
+
+                for (int optionIndex = 0; optionIndex < menuOptions.Length - 1; optionIndex++)
                 {
-                    num2 = yButtonShift;
+                    menuOptions[optionIndex].transform.localPosition = new Vector3(menuOptions[optionIndex].transform.localPosition.x, menuOptions[optionIndex].transform.localPosition.y + yOffset, menuOptions[optionIndex].transform.localPosition.z);
+                    menuOptions[optionIndex].start.y += yOffset;
+                    UpdateMenuOptionTransparency(optionIndex);
                 }
-                for (int j = 0; j < menuOptions.Length - 1; j++)
-                {
-                    menuOptions[j].transform.localPosition = new Vector3(menuOptions[j].transform.localPosition.x, menuOptions[j].transform.localPosition.y + num2, menuOptions[j].transform.localPosition.z);
-                    menuOptions[j].start.y += num2;
-                    UpdateMenuOptionTransparency(j);
-                }
-                yButtonShift -= num2;
+
+                yButtonShift -= yOffset;
             }
         }
 
-        // TODO: Format and tidy up this.
-        private void UpdateMenuOptionTransparency(int index)
+        private void UpdateMenuOptionTransparency(int selectionIndex)
         {
-            if (0 > index || index >= menuOptions.Length - 1)
+            if (0 > selectionIndex || selectionIndex >= menuOptions.Length - 1)
                 return;
 
-            float y = menuOptions[index].transform.localPosition.y;
-            float a = 1f;
-            if (upperFullVisibilityValue < y)
+            // Get this option's y position and set up an alpha value for it.
+            float optionYPosition = menuOptions[selectionIndex].transform.localPosition.y;
+            float alpha = 1f;
+
+            // Calculate the alpha value for this option?
+            // TODO: This feels like a bit of a mess, properly understand what the original code is doing here.
+            if (upperFullVisibilityValue < optionYPosition)
+                alpha = (!(upperFullVisibilityValue + upperNoVisibilityOffset <= optionYPosition)) ? (1f - (upperFullVisibilityValue - optionYPosition) / (0f - upperNoVisibilityOffset)) : 0f;
+            else if (optionYPosition < lowerFullVisibilityValue)
+                alpha = (!(lowerFullVisibilityValue + lowerNoVisibilityOffset >= optionYPosition)) ? (1f - (lowerFullVisibilityValue - optionYPosition) / (0f - lowerNoVisibilityOffset)) : 0f;
+
+            // Update each sprite renderer's colour with the calculated alpha value.
+            for (int spriteIndex = 0; spriteIndex < pfSpriteRenderers[selectionIndex].Length; spriteIndex++)
+                if (!(menuOptions[selectionIndex].textbox == pfSpriteRenderers[selectionIndex][spriteIndex].gameObject))
+                    pfSpriteRenderers[selectionIndex][spriteIndex].color = new UnityEngine.Color(pfSpriteRenderers[selectionIndex][spriteIndex].color.r, pfSpriteRenderers[selectionIndex][spriteIndex].color.g, pfSpriteRenderers[selectionIndex][spriteIndex].color.b, alpha);
+
+            // Update each text mesh's colour with the calculated alpha value.
+            for (int textMeshIndex = 0; textMeshIndex < pfMenuTexts[selectionIndex].Length; textMeshIndex++)
             {
-                a = ((!(upperFullVisibilityValue + upperNoVisibilityOffset <= y)) ? (1f - (upperFullVisibilityValue - y) / (0f - upperNoVisibilityOffset)) : 0f);
-            }
-            else if (y < lowerFullVisibilityValue)
-            {
-                a = ((!(lowerFullVisibilityValue + lowerNoVisibilityOffset >= y)) ? (1f - (lowerFullVisibilityValue - y) / (0f - lowerNoVisibilityOffset)) : 0f);
-            }
-            for (int i = 0; i < pfSpriteRenderers[index].Length; i++)
-            {
-                if (!(menuOptions[index].textbox == pfSpriteRenderers[index][i].gameObject))
-                {
-                    pfSpriteRenderers[index][i].color = new UnityEngine.Color(pfSpriteRenderers[index][i].color.r, pfSpriteRenderers[index][i].color.g, pfSpriteRenderers[index][i].color.b, a);
-                }
-            }
-            for (int j = 0; j < pfMenuTexts[index].Length; j++)
-            {
-                if (pfMenuTexts[index][j].textMesh == null)
-                {
-                    pfMenuTexts[index][j].GetTextMesh();
-                }
-                pfMenuTexts[index][j].textMesh.color = new UnityEngine.Color(pfSpriteRenderers[index][j].color.r, pfSpriteRenderers[index][j].color.g, pfSpriteRenderers[index][j].color.b, a);
+                if (pfMenuTexts[selectionIndex][textMeshIndex].textMesh == null) pfMenuTexts[selectionIndex][textMeshIndex].GetTextMesh();
+                pfMenuTexts[selectionIndex][textMeshIndex].textMesh.color = new UnityEngine.Color(pfSpriteRenderers[selectionIndex][textMeshIndex].color.r, pfSpriteRenderers[selectionIndex][textMeshIndex].color.g, pfSpriteRenderers[selectionIndex][textMeshIndex].color.b, alpha);
             }
         }
 
@@ -197,20 +201,23 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 state();
         }
 
-        // TODO: Format and tidy up this.
         private void State_Main()
         {
+            // Reset the selection changed and moved to close flags.
             menuSelectionChanged = false;
-            movedToOkayThisFrame = false;
+            movedToCloseThisFrame = false;
+
+            // Scroll through the options.
             if (FPStage.menuInput.up)
             {
                 menuSelectionChanged = true;
+
                 if (menuSelection == menuOptions.Length - 1)
                 {
-                    if (movedToOkayWithCancel)
+                    if (movedToCloseWithCancel)
                     {
                         menuSelection = lastSettingMenuSelection;
-                        movedToOkayWithCancel = false;
+                        movedToCloseWithCancel = false;
                     }
                     else
                     {
@@ -222,10 +229,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     lastSettingMenuSelection = menuSelection;
                     menuSelection--;
                 }
+
                 if (menuSelection < 0)
-                {
                     menuSelection = menuOptions.Length - 1;
-                }
+
                 FPAudio.PlayMenuSfx(1);
             }
             else if (FPStage.menuInput.down)
@@ -233,10 +240,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 menuSelectionChanged = true;
                 if (menuSelection >= menuOptions.Length - 1)
                 {
-                    if (movedToOkayWithCancel)
+                    if (movedToCloseWithCancel)
                     {
                         menuSelection = lastSettingMenuSelection;
-                        movedToOkayWithCancel = false;
+                        movedToCloseWithCancel = false;
                     }
                     else
                     {
@@ -246,15 +253,14 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 else
                 {
                     if (menuSelection < menuOptions.Length - 1)
-                    {
                         lastSettingMenuSelection = menuSelection;
-                    }
+
                     menuSelection++;
                 }
+
                 if (menuSelection > menuOptions.Length - 1)
-                {
                     menuSelection = menuOptions.Length - 1;
-                }
+
                 FPAudio.PlayMenuSfx(1);
             }
 
@@ -264,8 +270,8 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 menuSelectionChanged = true;
                 lastSettingMenuSelection = menuSelection;
                 menuSelection = menuOptions.Length - 1;
-                movedToOkayWithCancel = true;
-                movedToOkayThisFrame = true;
+                movedToCloseWithCancel = true;
+                movedToCloseThisFrame = true;
                 genericTimer = 10f;
                 FPAudio.PlayMenuSfx(1);
             }
@@ -551,13 +557,15 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                         break;
                 }
             }
+
+            // Update the displayed slider values and option labels.
             UpdateSliders();
 
             if (genericTimer > 0f)
                 genericTimer -= FPStage.frame;
 
             // Check if we're pressing the close button.
-            if (menuSelection == menuOptions.Length - 1 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel) && !movedToOkayThisFrame)
+            if (menuSelection == menuOptions.Length - 1 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel) && !movedToCloseThisFrame)
             {
                 // Move the source menu back onto the screen.
                 sourceMenu?.transform.localPosition = new Vector3(0f, 0f, 0f);
@@ -603,6 +611,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 FPAudio.PlayMenuSfx(2);
             }
 
+            // Update all the option positions.
             UpdateMenuPosition();
         }
 

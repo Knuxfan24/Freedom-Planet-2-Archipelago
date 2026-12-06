@@ -1,5 +1,4 @@
-﻿// TODO: Release "Found [x]'s [y]" messages.
-// TODO: Starting to not like the trap timers being based on a coroutine, while this is needed for packet handling and stuff, I'm not sure about it being used for timers.
+﻿// TODO: Starting to not like the trap timers being based on a coroutine, while this is needed for packet handling and stuff, I'm not sure about it being used for timers.
 // TODO: The game crashes A LOT with the AP mod on.
 global using Archipelago.MultiClient.Net;
 global using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
@@ -34,7 +33,7 @@ namespace Freedom_Planet_2_Archipelago
     {
         // The asset bundle exported from the Unity project and its MD5 hash.
         public static AssetBundle apAssetBundle;
-        private const string apAssetBundleHash = "cccd62dc9ed05f21915628cee54c6011";
+        private const string apAssetBundleHash = "d9848ff760bdeff87e277a8cc951a2c2";
 
         // The icons used for the chat box.
         public static Sprite apChatIcon;
