@@ -20,6 +20,7 @@ global using UnityEngine.SceneManagement;
 
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using FP2Lib.Player;
 using Newtonsoft.Json.Linq;
 using System.Collections;
 using System.Security.Cryptography;
@@ -635,7 +636,7 @@ namespace Freedom_Planet_2_Archipelago
                 // Check if we found a prefab index.
                 if (prefabIndex != -1)
                 {
-                    // Set the hasCharacter flag to true.
+                    // Set the hasVisualCharacter flag.
                     remotePlayerScript.hasVisualCharacter = true;
 
                     // Get the sprite and animator from the player prefab.
@@ -648,6 +649,48 @@ namespace Freedom_Planet_2_Archipelago
                     // Shift the arrow and name up so they still appear above the player, even if they're Neera.
                     remotePlayerObject.transform.FindChild("arrow").transform.localPosition = new(0, 56, 0);
                     remotePlayerObject.transform.FindChild("Name").transform.localPosition = new(0, 72, -4);
+                }
+
+                // If we haven't, then look for a modded character or revert back to the base remote player appearance.
+                else
+                {
+                    // Loop through our installed modded characters.
+                    foreach (PlayableChara chara in PlayerHandler.PlayableChars.Values)
+                    {
+                        // Check if this character's name matches with the one in the data storage.
+                        if (chara.Name == newValue["Character"].Value<string>())
+                        {
+                            // Set the hasVisualCharacter flag.
+                            remotePlayerScript.hasVisualCharacter = true;
+
+                            // Get the sprite and animator from the player prefab, specifically from the object that has the FPPlayer script on it.
+                            remotePlayerObject.GetComponent<SpriteRenderer>().sprite = chara.prefab.GetComponent<FPPlayer>().gameObject.GetComponent<SpriteRenderer>().sprite;
+
+                            // Either get or create an animator for this player and set the controller to the one from the player prefab, specifically from the object that has the FPPlayer script on it.
+                            Animator animator = remotePlayerObject.GetComponent<Animator>() ?? remotePlayerObject.AddComponent<Animator>();
+                            animator.runtimeAnimatorController = chara.prefab.GetComponent<FPPlayer>().gameObject.GetComponent<Animator>().runtimeAnimatorController;
+
+                            // Shift the arrow and name up so they still appear above the player.
+                            remotePlayerObject.transform.FindChild("arrow").transform.localPosition = new(0, 56, 0);
+                            remotePlayerObject.transform.FindChild("Name").transform.localPosition = new(0, 72, -4);
+
+                            // Don't run the rest of this block.
+                            return;
+                        }
+                    }
+
+                    // Disable the hasVisualCharacter flag.
+                    remotePlayerScript.hasVisualCharacter = false;
+
+                    // Rever the player sprite to the AP Logo.
+                    remotePlayerObject.GetComponent<SpriteRenderer>().sprite = Plugin.apAssetBundle.LoadAssetWithSubAssets<Sprite>("archipelago")[0];
+
+                    // Disable the animator if it exists.
+                    remotePlayerObject.GetComponent<Animator>()?.enabled = false;
+
+                    // Return the arrow and name to their default positions.
+                    remotePlayerObject.transform.FindChild("arrow").transform.localPosition = new(0, 24, 0);
+                    remotePlayerObject.transform.FindChild("Name").transform.localPosition = new(0, 40, -4);
                 }
             }
         }
