@@ -302,7 +302,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     case 2: infoScript.info = "Overrides the TrapLink setting in the player YAML."; break;
                     case 3: infoScript.info = "Overrides the DamageLink setting in the player YAML."; break;
                     case 4: infoScript.info = "Overrides the KnockbackLink setting in the player YAML."; break;
-                    case 5: infoScript.info = "Allows other Freedom Planet 2 players in the multiworld session to visually appear if in the same level. This option isn't particularly recommended, as it can be very wonky."; break;
+                    case 5: infoScript.info = "Allows other Freedom Planet 2 players in the multiworld session to visually appear if in the same level."; break;
                     case 6: infoScript.info = "Pipes the Archipelago chat through to the game using cutscene text boxes.\n\nValid options are:\nDisabled - No chat messages will appear in game.\nChat Messages Only - Only messages from other players will appear in game.\nFull - All messages, including location checks and hints, will appear in game."; break;
                     case 7: infoScript.info = "Sends out hints for items that can be purchased in the shops.\n\nValid options are:\nDisabled - Will never send hints from the shop.\nProgressive Items Only - Will only send hints for items that are tagged as progression.\nAll - Every item in the shop will be hinted."; break;
                     case 8: infoScript.info = "Who's name should be displayed in the Shop.\n\nValid options are:\nNone - Doesn't display any name in the shop, like in the vanilla game.\nUs - Displays our own name.\nAnyone - Displays a random player's name."; break;
