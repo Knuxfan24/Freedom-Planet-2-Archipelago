@@ -1114,6 +1114,11 @@ namespace Freedom_Planet_2_Archipelago.Patchers
             player.SetPlayerAnimation("GuardAir", null, null, true);
             player.Action_Guard();
 
+            // Reset the direction lock flags.
+            // TODO: See if this works.
+            player.directionLock = false;
+            player.directionLockScriptside = false;
+
             // Update our remote player's character value.
             Plugin.ourRemotePlayer["Character"] = Helpers.GetPlayer();
             Plugin.updatedRemotePlayer = true;
