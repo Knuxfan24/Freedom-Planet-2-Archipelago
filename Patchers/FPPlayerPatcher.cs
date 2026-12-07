@@ -95,8 +95,9 @@ namespace Freedom_Planet_2_Archipelago.Patchers
             // Store this player for future reference.
             player = __instance;
 
-            // Reset the flag to allow us to send out DeathLinks.
+            // Reset the flag to allow us to send out DeathLinks and KnockbackLinks.
             canSendDeathLink = true;
+            canSendKnockbackLink = true;
 
             // Create the chest tracers.
             CreateChestTracers();
@@ -1328,7 +1329,11 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         // Handle Knockback Link sending.
         [HarmonyPrefix]
         [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
-        static void CreateKnockBackLink() => KnockbackLinkStrength = new(player.hurtKnockbackX, player.hurtKnockbackY);
+        static void CreateKnockBackLink()
+        {
+            if (canSendKnockbackLink) KnockbackLinkStrength = new(player.hurtKnockbackX, player.hurtKnockbackY);
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
         static void EnableKnockBackLink() => canSendKnockbackLink = true;
