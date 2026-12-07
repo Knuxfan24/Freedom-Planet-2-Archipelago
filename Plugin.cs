@@ -157,6 +157,7 @@ namespace Freedom_Planet_2_Archipelago
         public static bool updatedRemotePlayer;
         public static JObject ourRemotePlayer;
         private static Thread remotePlayerThread;
+        public static Dictionary<int, GameObject> remotePlayerObjects = [];
 
         // How many spam traps are left.
         public static int SpamTrapCount;
@@ -518,7 +519,7 @@ namespace Freedom_Planet_2_Archipelago
                 remotePlayerThread.Start();
             }
         }
-        
+
         public static void EnqueueBounce(BouncePacket packet)
         {
             lock (BounceQueue)
@@ -542,7 +543,7 @@ namespace Freedom_Planet_2_Archipelago
 
         /// <summary>
         /// Handles updating our own remote player data.
-        /// TODO: This thread seems to make the game freeze on close, requiring the BepInEx console to be closed to make it properly terminate? Tempted to just throw out the Remote Player stuff in general at this point.
+        /// TODO: I'm clearly not using threads right, considering the stupid hack to respond to a suspension request. But it seems to work?
         /// </summary>
         private static void RemotePlayerHandler()
         {
@@ -550,15 +551,17 @@ namespace Freedom_Planet_2_Archipelago
             {
                 try
                 {
-                    // If we aren't connected, then don't do anything here.
-                    if (Plugin.session == null)
-                        continue;
-                    if (Plugin.session.ConnectionInfo.Slot == -1)
-                        continue;
-
-                    // If we don't have remote players enabled, then return out of this thread.
-                    if (Plugin.configRemotePlayers.Value == false)
+                    // Return out of the thread if its supposed to be suspended.
+                    if ((remotePlayerThread.ThreadState & ThreadState.SuspendRequested) == ThreadState.SuspendRequested)
+                    {
+                        Plugin.consoleLog.LogDebug("Returning out of Remote Player Thread.");
                         return;
+                    }
+
+                    // If we aren't connected or have remote players disabled, then don't do anything here.
+                    if (Plugin.session == null) continue;
+                    if (Plugin.session.ConnectionInfo.Slot == -1) continue;
+                    if (Plugin.configRemotePlayers.Value == false) continue;
     
                     // Check if our remote player value is updated.
                     if (updatedRemotePlayer)
@@ -569,6 +572,8 @@ namespace Freedom_Planet_2_Archipelago
                         // Clear the updated flag.
                         updatedRemotePlayer = false;
                     }
+
+                    continue;
                 }
                 catch
                 {
@@ -582,64 +587,67 @@ namespace Freedom_Planet_2_Archipelago
         #pragma warning disable IDE0060 // Remove unused parameter, as the additionalArguments value this complains about IS needed.
         public static void RemotePlayerChanged(JToken originalValue, JToken newValue, Dictionary<string, JToken> additionalArguments)
         #pragma warning restore IDE0060
-        {
-            // Find the remote player for this data storage entry.
-            GameObject remotePlayerObject = GameObject.Find($"FP2_PlayerSlot{originalValue["Player"]}");
+        {           
+            // Find the remote player object for this player.
+            GameObject remotePlayerObject = remotePlayerObjects[newValue["Player"].Value<int>()];
 
-            // Check that we actually found an object.
-            if (remotePlayerObject != null)
+            // Find the remote player script on the object.
+            RemotePlayer remotePlayerScript = remotePlayerObject.GetComponent<RemotePlayer>();
+
+            // Hide the object off screen if we're not using remote players.
+            // TODO: Can we instead unregister this event handler?
+            if (Plugin.configRemotePlayers.Value == false)
             {
-                // Find the RemotePlayer script for this object.
-                RemotePlayer script = remotePlayerObject.GetComponent<RemotePlayer>();
+                remotePlayerScript.position.x = -240f;
+                remotePlayerScript.position.y = 240f;
+                return;
+            }
 
-                // Check that we actually found a script.
-                if (script != null)
+            // Check if the player is in the same scene as us and update their values accordingly.
+            if (newValue["Scene"].Value<string>() == SceneManager.GetActiveScene().name)
+            {
+                remotePlayerScript.position.x = newValue["PositionX"].Value<float>();
+                remotePlayerScript.position.y = newValue["PositionY"].Value<float>();
+                remotePlayerScript.currentAni = newValue["Animation"].Value<string>();
+                remotePlayerScript.direction = (FPDirection)newValue["Facing"].Value<int>();
+            }
+
+            // If they're not in the same scene, then hide them off screen.
+            else
+            {
+                remotePlayerScript.position.x = -240f;
+                remotePlayerScript.position.y = 240f;
+            }
+
+            // Check if we've previously found a character for this player, or if they've changed due to a Swap Trap.
+            if (!remotePlayerScript.hasVisualCharacter || originalValue["Character"].Value<string>() != newValue["Character"].Value<string>())
+            {
+                // Try to find the right prefab index for this player's character.
+                int prefabIndex = -1;
+                switch (newValue["Character"].Value<string>())
                 {
-                    if (newValue["Scene"].Value<string>() == SceneManager.GetActiveScene().name)
-                    {
-                        // Update the remote player's position, animation and direction values.
-                        script.position.x = newValue["PositionX"].Value<float>();
-                        script.position.y = newValue["PositionY"].Value<float>();
-                        script.currentAni = newValue["Animation"].Value<string>();
-                        script.direction = (FPDirection)newValue["Facing"].Value<int>();
-                    }
-                    else
-                    {
-                        script.position.x = -240f;
-                        script.position.y = 240f;
-                    }
+                    case "Lilac": prefabIndex = 0; break;
+                    case "Carol": prefabIndex = 3; break;
+                    case "Milla": prefabIndex = 2; break;
+                    case "Neera": prefabIndex = 1; break;
+                }
 
-                    // Check if we've found a character for this player, or if they've changed due to a Swap Trap.
-                    if (!script.hasVisualCharacter || originalValue["Character"].Value<string>() != newValue["Character"].Value<string>())
-                    {
-                        // Try to find the right prefab index for this player's character.
-                        int prefabIndex = -1;
-                        switch (newValue["Character"].Value<string>())
-                        {
-                            case "Lilac": prefabIndex = 0; break;
-                            case "Carol": prefabIndex = 3; break;
-                            case "Milla": prefabIndex = 2; break;
-                            case "Neera": prefabIndex = 1; break;
-                        }
+                // Check if we found a prefab index.
+                if (prefabIndex != -1)
+                {
+                    // Set the hasCharacter flag to true.
+                    remotePlayerScript.hasVisualCharacter = true;
 
-                        // Check if we found a prefab index.
-                        if (prefabIndex != -1)
-                        {
-                            // Set the hasCharacter flag to true.
-                            script.hasVisualCharacter = true;
+                    // Get the sprite and animator from the player prefab.
+                    remotePlayerObject.GetComponent<SpriteRenderer>().sprite = Plugin.playerPrefabs[prefabIndex].GetComponent<SpriteRenderer>().sprite;
 
-                            // Get the sprite and animator from the player prefab.
-                            remotePlayerObject.GetComponent<SpriteRenderer>().sprite = Plugin.playerPrefabs[prefabIndex].GetComponent<SpriteRenderer>().sprite;
+                    // Either get or create an animator for this player and set the controller to the one from the player prefab.
+                    Animator animator = remotePlayerObject.GetComponent<Animator>() ?? remotePlayerObject.AddComponent<Animator>();
+                    animator.runtimeAnimatorController = Plugin.playerPrefabs[prefabIndex].GetComponent<Animator>().runtimeAnimatorController;
 
-                            // Either get or create an animator for this player and set the controller to the one from the player prefab.
-                            Animator animator = remotePlayerObject.GetComponent<Animator>() ?? remotePlayerObject.AddComponent<Animator>();
-                            animator.runtimeAnimatorController = Plugin.playerPrefabs[prefabIndex].GetComponent<Animator>().runtimeAnimatorController;
-
-                            // Shift the arrow and name up so they still appear above the player, even if they're Neera.
-                            remotePlayerObject.transform.FindChild("arrow").transform.localPosition = new(0, 56, 0);
-                            remotePlayerObject.transform.FindChild("Name").transform.localPosition = new(0, 72, -4);
-                        }
-                    }
+                    // Shift the arrow and name up so they still appear above the player, even if they're Neera.
+                    remotePlayerObject.transform.FindChild("arrow").transform.localPosition = new(0, 56, 0);
+                    remotePlayerObject.transform.FindChild("Name").transform.localPosition = new(0, 72, -4);
                 }
             }
         }

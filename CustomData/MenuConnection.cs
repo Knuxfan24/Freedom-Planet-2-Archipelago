@@ -557,21 +557,9 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Set the current character in FP2Lib, as we bypass where it would normally be set, which breaks everything.
             PlayerHandler.currentCharacter = PlayerHandler.GetPlayableCharaByFPCharacterId(FPSaveManager.character);
 
-            // Check if we're using remote players.
+            // Check if we're using remote players and set them up if so.
             if (Plugin.configRemotePlayers.Value == true)
-            {
-                // Loop through each player in this multiworld.
-                foreach (PlayerInfo? player in Plugin.session.Players.AllPlayers)
-                {
-                    // Ignore this player if they're us.
-                    if (player.Slot == Plugin.session.ConnectionInfo.Slot)
-                        continue;
-
-                    // Check that this player is a Freedom Planet 2 player like us and set up an EventHandler to listen to their slot in the DataStorage.
-                    if (player.Game == "Freedom Planet 2")
-                        Plugin.session.DataStorage[$"FP2_PlayerSlot{player.Slot}"].OnValueChanged += Plugin.RemotePlayerChanged;
-                }
-            }
+                Helpers.SetupRemotePlayers();
         }
 
         private void State_WaitForWarning()

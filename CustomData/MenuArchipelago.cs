@@ -606,6 +606,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 // Push our tags to our slot, making sure there's no duplicates.
                 Plugin.session.ConnectionInfo.UpdateConnectionOptions([.. tags.Distinct()]);
 
+                // Check if we're using remote players and set them up if so.
+                if (Plugin.configRemotePlayers.Value == true)
+                    Helpers.SetupRemotePlayers();
+
                 // Destroy this menu and play the selection sound.
                 UnityEngine.Object.Destroy(base.gameObject);
                 FPAudio.PlayMenuSfx(2);

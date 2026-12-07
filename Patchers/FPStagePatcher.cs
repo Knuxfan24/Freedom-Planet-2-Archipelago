@@ -52,11 +52,11 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         }
 
         /// <summary>
-        /// Handles setting up remote players.
+        /// Handles setting up our remote player.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(FPStage), "Start")]
-        static void RemotePlayers()
+        static void RemotePlayer()
         {
             // If we aren't connected or have remote players, then don't run this function.
             if (Plugin.session == null)
@@ -82,28 +82,6 @@ namespace Freedom_Planet_2_Archipelago.Patchers
 
             // Set the flag to update our data on the server.
             Plugin.updatedRemotePlayer = true;
-
-            // Loop through each player in this multiworld.
-            foreach (PlayerInfo? player in Plugin.session.Players.AllPlayers)
-            {
-                // Ignore this player if they're us.
-                if (player.Slot == Plugin.session.ConnectionInfo.Slot)
-                    continue;
-
-                // Check that this player is a Freedom Planet 2 player like us.
-                if (player.Game == "Freedom Planet 2")
-                {
-                    // Instantiate the RemotePlayer prefab from the AssetBundle and set its name to FP2_PlayerSlot and the player's slot number.
-                    GameObject remotePlayer = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("RemotePlayer"));
-                    remotePlayer.name = $"FP2_PlayerSlot{player.Slot}";
-
-                    // Set the text above the player's head to the player's name.
-                    remotePlayer.transform.GetChild(1).GetComponent<TextMesh>().text = player.Name;
-
-                    // Add the RemotePlayer script.
-                    remotePlayer.AddComponent<RemotePlayer>().position = new(-240, 240);
-                }
-            }
         }
 
         /// <summary>

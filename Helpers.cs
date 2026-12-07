@@ -1,4 +1,5 @@
-﻿using FP2Lib.Player;
+﻿using Archipelago.MultiClient.Net.Helpers;
+using FP2Lib.Player;
 using System.Text;
 using System.Text.RegularExpressions;
 using static Freedom_Planet_2_Archipelago.CustomData.TriviaTrap;
@@ -1496,6 +1497,46 @@ namespace Freedom_Planet_2_Archipelago
             // Store these questions, either appending it to an existing entry or creating a new one.
             if (Plugin.TriviaGames.ContainsKey(game)) Plugin.TriviaGames[game].AddRange(questions);
             else Plugin.TriviaGames.Add(game, questions);
+        }
+    
+        public static void SetupRemotePlayers()
+        {
+            // Loop through each player in this multiworld.
+            foreach (PlayerInfo? player in Plugin.session.Players.AllPlayers)
+            {
+                // Ignore this player if they're us.
+                if (player.Slot == Plugin.session.ConnectionInfo.Slot)
+                    continue;
+
+                // Check that this player is a Freedom Planet 2 player like us.
+                if (player.Game == "Freedom Planet 2")
+                {
+                    if (!Plugin.remotePlayerObjects.ContainsKey(player.Slot))
+                    {
+                        // Instantiate the RemotePlayer prefab from the AssetBundle, setting its name to FP2_PlayerSlot followed by the player's slot number.
+                        GameObject remotePlayer = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("RemotePlayer"));
+                        remotePlayer.name = $"FP2_PlayerSlot{player.Slot}";
+
+                        // Set the text above the player's head to the player's name.
+                        remotePlayer.transform.GetChild(1).GetComponent<TextMesh>().text = player.Name;
+
+                        // Move this player off the screen to hide them.
+                        remotePlayer.transform.position = new(-240, 240);
+
+                        // Add the RemotePlayer script.
+                        remotePlayer.AddComponent<RemotePlayer>();
+
+                        // Flag this player as an object that should persist between loads.
+                        UnityEngine.Object.DontDestroyOnLoad(remotePlayer);
+
+                        // Add an entry for this player's slot index and the created object to the remote players dictionary.
+                        Plugin.remotePlayerObjects.Add(player.Slot, remotePlayer);
+
+                        // Set up an event handler to listen to changes in this player's data.
+                        Plugin.session.DataStorage[$"FP2_PlayerSlot{player.Slot}"].OnValueChanged += Plugin.RemotePlayerChanged;
+                    }
+                }
+            }
         }
     }
 }
