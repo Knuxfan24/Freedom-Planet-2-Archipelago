@@ -586,6 +586,7 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                         case "Mach Speed Trap": return "Doubles the game speed for 15 seconds.";
                         case "Scott The Woz Trap": return "Puts a blue border around the screen for 30 seconds.";
                         case "Flood Trap": return "Fills the stage with water up to the player's height for 1 minute.";
+                        case "Wordle Trap": return "Forces the player to guess a five letter word or die.";
 
                         // Sonic mod compatibility Chaos Emeralds.
                         case "Red Chaos Emerald": 
@@ -623,6 +624,9 @@ namespace Freedom_Planet_2_Archipelago.Patchers
 
                         // Lightning mod item.
                         case "Step Booster": return "Lets you climb ladders faster!";
+
+                        // Log a missing description.
+                        default: Plugin.consoleLog.LogWarning($"No description found for {location.ItemName}!"); break;
                     }
                 }
 
