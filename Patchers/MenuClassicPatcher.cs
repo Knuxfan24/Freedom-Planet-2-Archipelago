@@ -275,7 +275,7 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                 __instance.stages[30].icon.gameObject.SetActive(false);
 
                 // If we have enough Star Cards and the stage access is set to individual unlocks, then unlock Merga's.
-                // The other situations are handled by the normal lock panels check (in theory, TODO: Test that!).
+                // The other situations are handled by the normal lock panels check.
                 if (FPSaveManager.TotalStarCards() >= __instance.stages[29].starCardRequirement && (long)Plugin.slotData["chapters"] == 2)
                     __instance.stages[29].lockedPanel.gameObject.SetActive(false);
             }

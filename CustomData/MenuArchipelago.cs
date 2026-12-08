@@ -1,5 +1,4 @@
-﻿// TODO: Understand how the original code works and format it in my style. Mostly done this, just a bit more tidying and understand to do.
-// TODO: Make better icons for some options.
+﻿// TODO: Make better icons for some options.
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
     public class MenuArchipelago : MonoBehaviour
@@ -27,7 +26,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         private bool menuSelectionChanged;
         private bool movedToCloseThisFrame;
         private bool movedToCloseWithCancel;
-        private float genericTimer; // TODO: Can this timer be thrown out? It's only ever set and subtracted, never used?
 
         private void Start()
         {
@@ -142,16 +140,18 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Update the cursor's position.
             cursor.transform.position = new Vector3(menuOptions[menuSelection].transform.position.x - 24f, yCursorTarget, menuOptions[menuSelection].transform.position.z);
 
-            // Update each option's position for scrolling.
-            // TODO: Properly understand what the maths here is for.
+            // Check that the Y Button Shift is larger than 0.
             if (Mathf.Abs(yButtonShift) > 0f)
             {
-                float multipliedFrameScale = 5f * FPStage.frameScale;
-                float yOffset = yButtonShift * (multipliedFrameScale - 1f) / multipliedFrameScale;
+                // Set the Y Offset for this option, recalculating it if Y Button Shift is at least 0.25.
+                float yOffset = yButtonShift;
+                if (Mathf.Abs(yButtonShift) >= 0.25f)
+                {
+                    float multipliedFrameScale = 5f * FPStage.frameScale;
+                    yOffset = yButtonShift * (multipliedFrameScale - 1f) / multipliedFrameScale;
+                }
 
-                if (Mathf.Abs(yButtonShift) < 0.25f)
-                    yOffset = yButtonShift;
-
+                // Update this option's position on the screen.
                 for (int optionIndex = 0; optionIndex < menuOptions.Length - 1; optionIndex++)
                 {
                     menuOptions[optionIndex].transform.localPosition = new Vector3(menuOptions[optionIndex].transform.localPosition.x, menuOptions[optionIndex].transform.localPosition.y + yOffset, menuOptions[optionIndex].transform.localPosition.z);
@@ -159,6 +159,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     UpdateMenuOptionTransparency(optionIndex);
                 }
 
+                // Decrement yOffset from Y Button Shift.
                 yButtonShift -= yOffset;
             }
         }
@@ -172,8 +173,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             float optionYPosition = menuOptions[selectionIndex].transform.localPosition.y;
             float alpha = 1f;
 
-            // Calculate the alpha value for this option?
-            // TODO: This feels like a bit of a mess, properly understand what the original code is doing here.
+            // Calculate the alpha value for this option.
             if (upperFullVisibilityValue < optionYPosition)
                 alpha = (!(upperFullVisibilityValue + upperNoVisibilityOffset <= optionYPosition)) ? (1f - (upperFullVisibilityValue - optionYPosition) / (0f - upperNoVisibilityOffset)) : 0f;
             else if (optionYPosition < lowerFullVisibilityValue)
@@ -187,7 +187,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Update each text mesh's colour with the calculated alpha value.
             for (int textMeshIndex = 0; textMeshIndex < pfMenuTexts[selectionIndex].Length; textMeshIndex++)
             {
+                // Get this option's text mesh if we haven't already.
                 if (pfMenuTexts[selectionIndex][textMeshIndex].textMesh == null) pfMenuTexts[selectionIndex][textMeshIndex].GetTextMesh();
+
+                // Update the mesh's colour value.
                 pfMenuTexts[selectionIndex][textMeshIndex].textMesh.color = new UnityEngine.Color(pfSpriteRenderers[selectionIndex][textMeshIndex].color.r, pfSpriteRenderers[selectionIndex][textMeshIndex].color.g, pfSpriteRenderers[selectionIndex][textMeshIndex].color.b, alpha);
             }
         }
@@ -210,8 +213,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Scroll through the options.
             if (FPStage.menuInput.up)
             {
+                // Set the flag telling the rest of the code that we've changed selection.
                 menuSelectionChanged = true;
 
+                // If we're on the close button, then check if we need to move back to a specific option or just decrement the selection value,
                 if (menuSelection == menuOptions.Length - 1)
                 {
                     if (movedToCloseWithCancel)
@@ -224,20 +229,27 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                         menuSelection--;
                     }
                 }
+
+                // If we're not on the close button, then just decrement the selection value.
                 else
                 {
                     lastSettingMenuSelection = menuSelection;
                     menuSelection--;
                 }
 
+                // Loop the selection round if it goes below 0.
                 if (menuSelection < 0)
                     menuSelection = menuOptions.Length - 1;
 
+                // Play the menu move sound.
                 FPAudio.PlayMenuSfx(1);
             }
             else if (FPStage.menuInput.down)
             {
+                // Set the flag telling the rest of the code that we've changed selection.
                 menuSelectionChanged = true;
+
+                // If we're on the close button, then check if we need to move back to a specific option or just increment the selection value,
                 if (menuSelection >= menuOptions.Length - 1)
                 {
                     if (movedToCloseWithCancel)
@@ -250,6 +262,8 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                         menuSelection = 0;
                     }
                 }
+
+                // If we're not on the close button, then just increment the selection value.
                 else
                 {
                     if (menuSelection < menuOptions.Length - 1)
@@ -258,9 +272,11 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     menuSelection++;
                 }
 
+                // Loop the selection round if it goes above the maximum.
                 if (menuSelection > menuOptions.Length - 1)
                     menuSelection = menuOptions.Length - 1;
 
+                // Play the menu move sound.
                 FPAudio.PlayMenuSfx(1);
             }
 
@@ -272,7 +288,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 menuSelection = menuOptions.Length - 1;
                 movedToCloseWithCancel = true;
                 movedToCloseThisFrame = true;
-                genericTimer = 10f;
                 FPAudio.PlayMenuSfx(1);
             }
 
@@ -560,9 +575,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
 
             // Update the displayed slider values and option labels.
             UpdateSliders();
-
-            if (genericTimer > 0f)
-                genericTimer -= FPStage.frame;
 
             // Check if we're pressing the close button.
             if (menuSelection == menuOptions.Length - 1 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel) && !movedToCloseThisFrame)

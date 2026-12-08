@@ -68,7 +68,6 @@
 
         /// <summary>
         /// Stops this chest from being opened if strict tracers is on and this stage's tracer hasn't been acquired.
-        /// TODO: This causes a few minor cosmetic problems with the doors in Globe Opera 2 (for example).
         /// </summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(ItemChest), "State_Idle")]
@@ -99,7 +98,6 @@
                         fPPlayer.buttonPromptAction = "Tracer Required!";
 
                         // Standard player button prompt set up.
-                        // TODO: Maybe move the message down a bit? Feels a bit high up.
                         fPPlayer.buttonPromptLocation = __instance.transform.position + new Vector3(0f, 100f, 0f);
                         fPPlayer.buttonPromptTimer = 0f;
 
