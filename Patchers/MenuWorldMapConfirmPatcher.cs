@@ -48,50 +48,21 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPatch(typeof(MenuWorldMapConfirm), "Start")]
         static void LocationsButton(MenuWorldMapConfirm __instance)
         {
-            // Don't bother spawning the prompt if we're going into Weapon's Core (or Merga if the goal is set to her).
-            if (__instance.selectedStageID == 30) return;
-            if (__instance.selectedStageID == 29 && ((long)Plugin.slotData["goal"] == 0)) return;
-
-            // Find the Classic Mode menu.
-            GameObject classicMenu = UnityEngine.GameObject.Find("ClassicMenu");
-            if (classicMenu != null)
-            {
-                // Find the menu's header object.
-                Transform classicHeader = classicMenu.transform.GetChild(0);
-                if (classicHeader != null)
-                {
-                    // Find the Shop Button and Label from the header.
-                    Transform classicGuardButton = classicHeader.transform.GetChild(5);
-                    Transform classicMenuLabel = classicHeader.transform.GetChild(6);
-
-                    // Duplicate the button and label, moving them into place and parenting them to this menu. Also set the text on the label.
-                    if (classicGuardButton != null)
-                    {
-                        var dupe = GameObject.Instantiate(classicGuardButton);
-                        dupe.transform.position = new(464, -688, -4);
-                        dupe.transform.parent = __instance.transform;
-                    }
-                    if (classicMenuLabel != null)
-                    {
-                        Transform dupe = GameObject.Instantiate(classicMenuLabel);
-                        dupe.transform.position = new(496, -688, -4);
-                        dupe.transform.parent = __instance.transform;
-                        dupe.GetComponent<TextMesh>().text = "Locations";
-                    }
-                }
-            }
+            // Lock the tracker button if we're at our goal stage (either Weapon's Core or Merga).
+            if ((__instance.selectedStageID == 30) || (__instance.selectedStageID == 29 && ((long)Plugin.slotData["goal"] == 0)))
+                __instance.menuOptions[3].locked = true;
         }
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(MenuWorldMapConfirm), "State_Main")]
         static void SpawnTrackerPanel(MenuWorldMapConfirm __instance)
         {
-            // Don't bother spawning the prompt if we're going into Weapon's Core (or Merga if the goal is set to her).
+            // Don't do anything with the button if we're going into Weapon's Core (or Merga if the goal is set to her).
             if (__instance.selectedStageID == 30) return;
             if (__instance.selectedStageID == 29 && ((long)Plugin.slotData["goal"] == 0)) return;
 
-            // Create the tracker menu when the guard button is pressed.
-            if (FPStage.menuInput.guardPress)
+            // Create the tracker menu when the button is selected.
+            if (__instance.menuSelection == 3 && (FPStage.menuInput.confirm || FPStage.menuInput.cancel))
             {
                 GameObject trackerMenu = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("MenuArchipelagoLocations"));
                 MenuArchipealgoTracker trackerMenuScript = trackerMenu.AddComponent<MenuArchipealgoTracker>();

@@ -36,6 +36,9 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPatch(typeof(MenuClassic), "Start")]
         static void MenuSetup(MenuClassic __instance)
         {
+            // Swap the stage confirmation menu prefab with the modified one from the asset bundle.
+            __instance.menuConfirm = Plugin.apAssetBundle.LoadAsset<GameObject>("APStageConfirmMenu").GetComponent<MenuWorldMapConfirm>();
+
             // Reset the Trivia and Wordle Trap flags in case a stage was left with one active.
             Plugin.TriviaTrap = false;
             Plugin.WordleTrap = false;
