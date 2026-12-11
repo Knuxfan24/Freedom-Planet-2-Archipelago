@@ -372,7 +372,10 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 // If the Item Box sanity option is on, then handle adding those locations to the list too.
                 if ((long)Plugin.slotData["item_boxes"] != 0)
                 {
+                    // Add the Item Boxes header and store how many options we have after doing so.
                     AddHeader("Item Boxes");
+                    int preItemBoxOptionCount = options.Count;
+
                     BattlesphereItemBoxes(ItemBoxLists.Battlesphere1);
                     BattlesphereItemBoxes(ItemBoxLists.Battlesphere2);
                     BattlesphereItemBoxes(ItemBoxLists.Battlesphere3);
@@ -382,6 +385,13 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     BattlesphereItemBoxes(ItemBoxLists.Battlesphere7);
                     BattlesphereItemBoxes(ItemBoxLists.Battlesphere8);
                     BattlesphereItemBoxes(ItemBoxLists.BattlesphereArena);
+
+                    // If we haven't added any options, then remove the header.
+                    if (options.Count == preItemBoxOptionCount)
+                    {
+                        GameObject.Destroy(options[options.Count - 1].gameObject);
+                        options.RemoveAt(options.Count - 1);
+                    }
                 }
 
                 void BattlesphereItemBoxes(Dictionary<string, Vector2> bsItemBoxes)
@@ -470,12 +480,22 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     // If we have an Item Box dictionary, then loop through each entry in it and get the location index for them.
                     if (ItemBoxes != null)
                     {
+                        // Add the Item Boxes header and store how many options we have after doing so.
                         AddHeader("Item Boxes");
+                        int preItemBoxOptionCount = options.Count;
+
                         foreach (var itemBox in ItemBoxes)
                         {
                             // Get the location index for this chest index.
                             locationIndex = Plugin.session.Locations.GetLocationIdFromName("Freedom Planet 2", itemBox.Key);
                             AddLocation(itemBox.Key);
+                        }
+
+                        // If we haven't added any options, then remove the header.
+                        if (options.Count == preItemBoxOptionCount)
+                        {
+                            GameObject.Destroy(options[options.Count - 1].gameObject);
+                            options.RemoveAt(options.Count - 1);
                         }
                     }
                 }
