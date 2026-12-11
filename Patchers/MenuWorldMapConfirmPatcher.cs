@@ -1,9 +1,13 @@
 ﻿using BepInEx.Bootstrap;
+using System.Reflection;
 
 namespace Freedom_Planet_2_Archipelago.Patchers
 {
     internal class MenuWorldMapConfirmPatcher
     {
+        // Reference to the Wait For Menu state, as its private.
+        private static readonly MethodInfo SettingsWaitForMenu = typeof(MenuWorldMapConfirm).GetMethod("State_WaitForMenu", BindingFlags.NonPublic | BindingFlags.Instance);
+
         /// <summary>
         /// Forces the Battlesphere to go to the Arena Menu.
         /// </summary>
@@ -37,6 +41,55 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                     position.x = position.x + offset;
                     transform.localPosition = position;
                 }
+            }
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(MenuWorldMapConfirm), "Start")]
+        static void LocationsButton(MenuWorldMapConfirm __instance)
+        {
+            // Find the Classic Mode menu.
+            GameObject classicMenu = UnityEngine.GameObject.Find("ClassicMenu");
+            if (classicMenu != null)
+            {
+                // Find the menu's header object.
+                Transform classicHeader = classicMenu.transform.GetChild(0);
+                if (classicHeader != null)
+                {
+                    // Find the Shop Button and Label from the header.
+                    Transform classicGuardButton = classicHeader.transform.GetChild(5);
+                    Transform classicMenuLabel = classicHeader.transform.GetChild(6);
+
+                    // Duplicate the button and label, moving them into place and parenting them to this menu. Also set the text on the label.
+                    if (classicGuardButton != null)
+                    {
+                        var dupe = GameObject.Instantiate(classicGuardButton);
+                        dupe.transform.position = new(464, -688, -4);
+                        dupe.transform.parent = __instance.transform;
+                    }
+                    if (classicMenuLabel != null)
+                    {
+                        Transform dupe = GameObject.Instantiate(classicMenuLabel);
+                        dupe.transform.position = new(496, -688, -4);
+                        dupe.transform.parent = __instance.transform;
+                        dupe.GetComponent<TextMesh>().text = "Locations";
+                    }
+                }
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(MenuWorldMapConfirm), "State_Main")]
+        static void SpawnTrackerPanel(MenuWorldMapConfirm __instance)
+        {
+            if (FPStage.menuInput.guardPress)
+            {
+                GameObject trackerMenu = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("MenuArchipelagoLocations"));
+                MenuArchipealgoTracker trackerMenuScript = trackerMenu.AddComponent<MenuArchipealgoTracker>();
+                trackerMenuScript.sourceMenu = __instance;
+                __instance.targetMenu = trackerMenu;
+                __instance.state = (FPObjectState)Delegate.CreateDelegate(typeof(FPObjectState), __instance, SettingsWaitForMenu);
+                FPAudio.PlayMenuSfx(2);
             }
         }
     }

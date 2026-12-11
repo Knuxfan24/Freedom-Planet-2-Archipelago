@@ -34,7 +34,7 @@ namespace Freedom_Planet_2_Archipelago
     {
         // The asset bundle exported from the Unity project and its MD5 hash.
         public static AssetBundle apAssetBundle;
-        private const string apAssetBundleHash = "d9848ff760bdeff87e277a8cc951a2c2";
+        private const string apAssetBundleHash = "8f753d0d862d4ae3a5977283b83577d3";
 
         // The icons used for the chat box.
         public static Sprite apChatIcon;
