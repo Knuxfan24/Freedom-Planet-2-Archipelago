@@ -95,6 +95,10 @@ namespace Freedom_Planet_2_Archipelago.Patchers
             // Store this player for future reference.
             player = __instance;
 
+            // If we don't have the Expensive Stocks Brave Stone equipped, then make sure the crystals number doesn't end up above 250 upon restarting.
+            if (player.crystals > 250 && !player.powerups.Contains(FPPowerup.EXPENSIVE_STOCKS))
+                player.crystals = 250;
+
             // Reset the flag to allow us to send out DeathLinks and KnockbackLinks.
             canSendDeathLink = true;
             canSendKnockbackLink = true;
