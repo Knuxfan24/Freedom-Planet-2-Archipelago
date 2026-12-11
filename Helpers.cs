@@ -1000,7 +1000,7 @@ namespace Freedom_Planet_2_Archipelago
                 case "Trivia Trap":
                     SendTrapLink();
                     if (!trapLink) Plugin.save.TriviaTrapCount += item.Value;
-                    if (!Plugin.TriviaTrap && FPPlayerPatcher.player != null && FPStage.objectsRegistered)
+                    if (!Plugin.TriviaTrap && !Plugin.WordleTrap && FPPlayerPatcher.player != null && FPStage.objectsRegistered)
                     {
                         Plugin.TriviaTrap = true;
                         GameObject triviaTrap = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("TriviaTrap"));
@@ -1031,7 +1031,7 @@ namespace Freedom_Planet_2_Archipelago
                 case "Wordle Trap":
                     SendTrapLink();
                     if (!trapLink) Plugin.save.WordleTrapCount += item.Value;
-                    if (!Plugin.WordleTrap && FPPlayerPatcher.player != null && FPStage.objectsRegistered)
+                    if (!Plugin.WordleTrap && !Plugin.TriviaTrap && FPPlayerPatcher.player != null && FPStage.objectsRegistered)
                     {
                         Plugin.WordleTrap = true;
                         GameObject wordle = GameObject.Instantiate(Plugin.apAssetBundle.LoadAsset<GameObject>("WordleTrap"));
