@@ -46,9 +46,13 @@ namespace Freedom_Planet_2_Archipelago.Patchers
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MenuWorldMapConfirm), "Start")]
-        static void LocationsButton(MenuWorldMapConfirm __instance)
+        static void LockLocationsButton(MenuWorldMapConfirm __instance)
         {
-            // Lock the tracker button if we're at our goal stage (either Weapon's Core or Merga).
+            // If the stage ID is somehow less than 1 (Dragon Valley), is 31 (the basic tutorial) or is higher than 32 (Bakunawa Chase) then lock the tracker button.
+            if (__instance.selectedStageID < 1 || __instance.selectedStageID == 31 || __instance.selectedStageID > 32)
+                __instance.menuOptions[3].locked = true;
+
+            // Also lock the tracker button if we're at our goal stage (either Weapon's Core or Merga).
             if ((__instance.selectedStageID == 30) || (__instance.selectedStageID == 29 && ((long)Plugin.slotData["goal"] == 0)))
                 __instance.menuOptions[3].locked = true;
         }
@@ -57,7 +61,10 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPatch(typeof(MenuWorldMapConfirm), "State_Main")]
         static void SpawnTrackerPanel(MenuWorldMapConfirm __instance)
         {
-            // Don't do anything with the button if we're going into Weapon's Core (or Merga if the goal is set to her).
+            // If the stage ID is somehow less than 1 (Dragon Valley), is 31 (the basic tutorial) or is higher than 32 (Bakunawa Chase) then don't do anything with the tracker button.
+            if (__instance.selectedStageID < 1 || __instance.selectedStageID == 31 || __instance.selectedStageID > 32) return;
+
+            // Also don't do anything with the button if we're going into Weapon's Core (or Merga if the goal is set to her).
             if (__instance.selectedStageID == 30) return;
             if (__instance.selectedStageID == 29 && ((long)Plugin.slotData["goal"] == 0)) return;
 

@@ -1,5 +1,4 @@
 ﻿// TODO: Could be cool to colour the text red for out of logic items and yellow for glitched logic items. Probably out of scope for 1.0 though.
-// TODO: The fact that I'm getting the stage name string from the previous menu will fall apart come the language update. Fix that later on by using the IDs and manually getting the name instead.
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
     internal class MenuArchipealgoTracker : MonoBehaviour
@@ -24,16 +23,57 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         private bool movedToCloseThisFrame;
         private bool movedToCloseWithCancel;
         private float genericTimer = 0f;
-        private string stage;
+        private string? stage;
         private List<MenuOption> options = [];
 
         private void Start()
         {
-            // Update the header with the stage name.
-            transform.GetChild(3).GetComponent<TextMesh>().text = $"{sourceMenu.stageName.GetComponent<TextMesh>().text.ToUpper()} LOCATIONS";
+            // Get the stage name from the previous menu's ID.
+            switch (sourceMenu.selectedStageID)
+            {
+                case 1: stage = "Dragon Valley"; break;
+                case 2: stage = "Shenlin Park"; break;
+                case 3: stage = "Avian Museum"; break;
+                case 4: if (sourceMenu.selectedStageType == FPMapLocationType.STAGE) stage = "Airship Sigwada"; else stage = "The Battlesphere"; break;
+                case 5: stage = "Tiger Falls"; break;
+                case 6: stage = "Robot Graveyard"; break;
+                case 7: stage = "Shade Armory"; break;
+                case 8: stage = "Snowfields"; break;
+                case 9: stage = "Phoenix Highway"; break;
+                case 10: stage = "Zao Land"; break;
+                case 11: stage = "Globe Opera 1"; break;
+                case 12: stage = "Globe Opera 2"; break;
+                case 13: stage = "Auditorium"; break;
+                case 14: stage = "Palace Courtyard"; break;
+                case 15: stage = "Tidal Gate"; break;
+                case 16: stage = "Zulon Jungle"; break;
+                case 17: stage = "Nalao Lake"; break;
+                case 18: stage = "Sky Bridge"; break;
+                case 19: stage = "Lightning Tower"; break;
+                case 20: stage = "Ancestral Forge"; break;
+                case 21: stage = "Magma Starscape"; break;
+                case 22: stage = "Diamond Point"; break;
+                case 23: stage = "Gravity Bubble"; break;
+                case 24: stage = "Bakunawa Rush"; break;
+                case 25: stage = "Refinery Room"; break;
+                case 26: stage = "Clockwork Arboretum"; break;
+                case 27: stage = "Inversion Dynamo"; break;
+                case 28: stage = "Lunar Cannon"; break;
+                case 29: stage = "Merga"; break;
+                case 32: stage = "Bakunawa Chase"; break;
+            }
 
-            // Get all the locations and create all the options for them.
-            GetLocations(sourceMenu.stageName.GetComponent<TextMesh>().text);
+            // If we somehow don't have a stage, then exit.
+            if (stage == null)
+            {
+                sourceMenu?.targetMenu = null;
+                state = State_Exit;
+                return;
+            }
+
+            // Update the header with the stage name and get all of the stage's locations.
+            transform.GetChild(3).GetComponent<TextMesh>().text = $"{stage.ToUpper()} LOCATIONS";
+            GetLocations(stage);
 
             // Add the close button to the options list, then assign it to the array.
             options.Add(transform.GetChild(0).GetComponent<MenuOption>());

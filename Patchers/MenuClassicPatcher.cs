@@ -278,6 +278,7 @@ namespace Freedom_Planet_2_Archipelago.Patchers
             }
 
             // Remove any custom stage panels.
+            // This isn't working on Sonic and Tails, but that might be due to how I set Green Hill and Emerald Hill up and isn't something to solve in this mod.
             if (__instance.stages.Length > 34)
                 for (int extraStageIndex = 34; extraStageIndex < __instance.stages.Length; extraStageIndex++)
                     __instance.stages[extraStageIndex].icon.gameObject.SetActive(false);
