@@ -28,7 +28,7 @@ using static Freedom_Planet_2_Archipelago.CustomData.TriviaTrap;
 
 namespace Freedom_Planet_2_Archipelago
 {
-    [BepInPlugin("K24_FP2_Archipelago", "Archipelago", "1.0.0")]
+    [BepInPlugin("K24_FP2_Archipelago", "Archipelago", MyPluginInfo.PLUGIN_VERSION)]
     [BepInDependency("000.kuborro.libraries.fp2.fp2lib")]
     public class Plugin : BaseUnityPlugin
     {
