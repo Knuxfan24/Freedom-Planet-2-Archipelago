@@ -344,7 +344,7 @@ namespace Freedom_Planet_2_Archipelago
             configSM64Text = Config.Bind("Joke",
                                          "Super Mario 64 Text",
                                          false,
-                                         "Makes text in the message banner and chat piper act like it does in Super Mario 64, where certain characters are missing and thus replaced by whatever the previous character was.\r\n" +
+                                         "Makes most text act like it does in Super Mario 64, where certain characters are missing and thus replaced by whatever the previous character was.\r\n" +
                                          "false: Disabled\r\n" +
                                          "true: Enabled");
 

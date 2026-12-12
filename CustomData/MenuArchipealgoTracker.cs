@@ -1,4 +1,5 @@
 ﻿// TODO: Could be cool to colour the text red for out of logic items and yellow for glitched logic items. Probably out of scope for 1.0 though.
+// TODO: The fact that I'm getting the stage name string from the previous menu will fall apart come the language update. Fix that later on by using the IDs and manually getting the name instead.
 namespace Freedom_Planet_2_Archipelago.CustomData
 {
     internal class MenuArchipealgoTracker : MonoBehaviour
