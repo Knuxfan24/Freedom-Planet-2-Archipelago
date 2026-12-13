@@ -25,7 +25,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
         private float genericTimer = 0f;
         private string? stage;
         private List<MenuOption> options = [];
-        private UnityEngine.Color[] optionColours = [];
 
         private void Start()
         {
@@ -86,7 +85,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Create the arrays for the visual elements.
             pfSpriteRenderers = new SpriteRenderer[menuOptions.Length - 1][];
             pfMenuTexts = new MenuText[menuOptions.Length - 1][];
-            optionColours = new UnityEngine.Color[menuOptions.Length - 1];
 
             // Loop through and get the slider elements for each option.
             for (int optionIndex = 0; optionIndex < menuOptions.Length; optionIndex++)
@@ -99,7 +97,6 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 {
                     pfSpriteRenderers[optionIndex] = menuOptions[optionIndex].gameObject.GetComponentsInChildren<SpriteRenderer>(true);
                     pfMenuTexts[optionIndex] = menuOptions[optionIndex].gameObject.GetComponentsInChildren<MenuText>(true);
-                    optionColours[optionIndex] = UnityEngine.Color.white;
                 }
             }
 
@@ -155,7 +152,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                 if (pfMenuTexts[selectionIndex][textMeshIndex].textMesh == null) pfMenuTexts[selectionIndex][textMeshIndex].GetTextMesh();
 
                 // Update the mesh's colour value.
-                pfMenuTexts[selectionIndex][textMeshIndex].textMesh.color = new UnityEngine.Color(optionColours[selectionIndex].r, optionColours[selectionIndex].g, optionColours[selectionIndex].b, alpha);
+                pfMenuTexts[selectionIndex][textMeshIndex].textMesh.color = new UnityEngine.Color(pfSpriteRenderers[selectionIndex][textMeshIndex].color.r, pfSpriteRenderers[selectionIndex][textMeshIndex].color.g, pfSpriteRenderers[selectionIndex][textMeshIndex].color.b, alpha);
             }
         }
 
