@@ -587,6 +587,7 @@ namespace Freedom_Planet_2_Archipelago.Patchers
                         case "Scott The Woz Trap": return "Puts a blue border around the screen for 30 seconds.";
                         case "Flood Trap": return "Fills the stage with water up to the player's height for 1 minute.";
                         case "Wordle Trap": return "Forces the player to guess a five letter word or die.";
+                        case "DVD Screensaver Trap": return "Spawns a DVD Logo that bounces around the screen for 1 minute.";
 
                         // Sonic mod compatibility Chaos Emeralds.
                         case "Red Chaos Emerald": 
