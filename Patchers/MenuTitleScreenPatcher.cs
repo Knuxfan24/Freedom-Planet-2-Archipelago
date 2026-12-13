@@ -33,6 +33,10 @@
             apLogo.layer = versionNumber.layer;
             apLogo.AddComponent<SpriteRenderer>().sprite = Plugin.apAssetBundle.LoadAssetWithSubAssets<Sprite>("archipelago")[0];
             apLogo.transform.position = new(68, -308, -9);
+
+            // Parent the version number and logo to the title screen object.
+            versionNumber.transform.parent = __instance.transform;
+            apLogo.transform.parent = __instance.transform;
         }
     }
 }
