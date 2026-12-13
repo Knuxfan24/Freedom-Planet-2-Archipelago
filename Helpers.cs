@@ -1177,10 +1177,10 @@ namespace Freedom_Planet_2_Archipelago
                             break;
                         }
                     }
-                }
 
-                // Set the flag so this only happens once.
-                Plugin.save.WeaponsCoreAccess = true;
+                    // Set the flag so this only happens once.
+                    Plugin.save.WeaponsCoreAccess = true;
+                }
             }
 
             // Save the two files.
