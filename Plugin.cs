@@ -861,9 +861,6 @@ namespace Freedom_Planet_2_Archipelago
             {
                 if (FPPlayerPatcher.DamageLinkHealth != 0 && session != null)
                 {
-                    if ((long)slotData["damage_link"] != 0)
-                        yield return tick;
-
                     BouncePacket packet = new()
                     {
                         Tags = ["SharedDamage"],
@@ -877,7 +874,9 @@ namespace Freedom_Planet_2_Archipelago
                     };
 
                     // Enqueue to background sender to avoid main-thread blocking.
-                    EnqueueBounce(packet);
+                    if ((long)slotData["damage_link"] == 1)
+                        EnqueueBounce(packet);
+
                     FPPlayerPatcher.DamageLinkHealth = 0;
                 }
                 yield return tick;
@@ -901,7 +900,6 @@ namespace Freedom_Planet_2_Archipelago
                         {
                             { "time", (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds },
                             { "source", session.Players.GetPlayerName(session.ConnectionInfo.Slot) },
-                            { "uuid", save.UUID.ToString() },
                             { "value", JToken.FromObject(new Dictionary<string, float>
                                 {
                                     { "x", FPPlayerPatcher.KnockbackLinkStrength.x },

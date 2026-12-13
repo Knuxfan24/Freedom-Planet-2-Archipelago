@@ -1335,7 +1335,7 @@ namespace Freedom_Planet_2_Archipelago.Patchers
         [HarmonyPatch(typeof(FPPlayer), "Action_Hurt")]
         static void CreateKnockBackLink()
         {
-            if (canSendKnockbackLink) KnockbackLinkStrength = new(player.hurtKnockbackX, player.hurtKnockbackY);
+            if (canSendKnockbackLink) KnockbackLinkStrength = new(player.hurtKnockbackX * 10, player.hurtKnockbackY * 10);
         }
 
         [HarmonyPostfix]

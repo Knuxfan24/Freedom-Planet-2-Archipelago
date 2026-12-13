@@ -740,8 +740,8 @@ namespace Freedom_Planet_2_Archipelago
                                 return;
 
                             // Set the hurt knockback values to the ones from the packet.
-                            FPPlayerPatcher.player.hurtKnockbackX = knockback.x;
-                            FPPlayerPatcher.player.hurtKnockbackY = knockback.y;
+                            FPPlayerPatcher.player.hurtKnockbackX = knockback.x / 10;
+                            FPPlayerPatcher.player.hurtKnockbackY = knockback.y / 10;
 
                             // Set the guard time, invincibility time and health damage to 0, so we get knocked back unavoidably but don't take damage.
                             FPPlayerPatcher.player.invincibilityTime = 0;
@@ -751,8 +751,20 @@ namespace Freedom_Planet_2_Archipelago
                             // Disable the link send flag so we don't send a Knockback Link out ourselves.
                             FPPlayerPatcher.canSendKnockbackLink = false;
 
+                            // See if we need to slip the player some extra health to avoid killing them.
+                            bool healthHack = false;
+                            if (FPPlayerPatcher.player.health == 0)
+                            {
+                                FPPlayerPatcher.player.health = 0.1f;
+                                healthHack = true;
+                            }
+
                             // Run the hurt action.
                             FPPlayerPatcher.player.Action_Hurt();
+
+                            // Remove the extra health if we gave them some.
+                            if (healthHack)
+                                FPPlayerPatcher.player.health = 0;
                         }
                         break;
                 }
