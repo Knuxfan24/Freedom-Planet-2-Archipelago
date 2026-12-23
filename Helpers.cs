@@ -1267,8 +1267,12 @@ namespace Freedom_Planet_2_Archipelago
                             break;
 
                         case (FPPowerup)91: // Potion Seller Idol of Greed.
-                            FPPlayerPatcher.player.healthMax = Math.Min(6, FPPlayerPatcher.player.healthMax);
-                            FPPlayerPatcher.player.health = Math.Min(6, FPPlayerPatcher.player.healthMax);
+                            // Only change the player's health values if they don't already have the One Hit KO Brave Stone.
+                            if (!FPPlayerPatcher.player.powerups.Contains(FPPowerup.ONE_HIT_KO))
+                            {
+                                FPPlayerPatcher.player.healthMax--;
+                                FPPlayerPatcher.player.health = Math.Min(FPPlayerPatcher.player.health, FPPlayerPatcher.player.healthMax);
+                            }
                             break;
                     }
                 }
