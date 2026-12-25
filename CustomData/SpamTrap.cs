@@ -173,6 +173,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             new("News Flash!", "World-renowned\r\nexotic squid spies\r\non people inking\r\nSplat Zones."), // Reference to one of Marina's lines in Splatoon 2.
             new(null, "I have granted\r\nkids to hell."), // Reference to the misheard lyrics of Ashley's theme (sped up) in WarioWare.
             new(null, "Experts question\r\npurpose of Don't\r\nObey lever on\r\nrobot duplication\r\nmachine."), // Reference to SpongeBob SquarePants Battle for Bikini Bottom.
+            new(null, "Super Fighting Robot\r\nboasts over theft\r\nof power.\r\n\r\nGets punched."), // Reference to the Ruby Spears Megaman cartoon.
         ];
 
         // The valid colours to tint the background.
