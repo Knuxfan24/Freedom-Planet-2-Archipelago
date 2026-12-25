@@ -1197,8 +1197,8 @@ namespace Freedom_Planet_2_Archipelago
 
                     // Check if we should add this item and bail out if we shouldn't.
                     bool shouldAdd = true;
-                    if (item == (FPPowerup)96 && FPPlayerPatcher.player.characterID == (FPCharacterID)FP2Lib.Player.PlayerHandler.GetPlayableCharaByUid("k24.sonic").id)
-                        shouldAdd = false; // The Potion Seller's Gravity Boots cause Sonic to get stuck in the Spin Dash state due to how it works.
+                    if (item == (FPPowerup)96 && (FPPlayerPatcher.player.characterID == (FPCharacterID)FP2Lib.Player.PlayerHandler.GetPlayableCharaByUid("k24.sonic").id || FPPlayerPatcher.player.characterID == (FPCharacterID)FP2Lib.Player.PlayerHandler.GetPlayableCharaByUid("k24.tails").id))
+                        shouldAdd = false; // The Potion Seller's Gravity Boots cause Sonic to get stuck in the Spin Dash state due to how it works. Tails can get out of it, but its still clunky, so ignore him too.
 
                     if (!shouldAdd)
                         return;
