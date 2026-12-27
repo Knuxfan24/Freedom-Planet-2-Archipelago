@@ -135,6 +135,7 @@ namespace Freedom_Planet_2_Archipelago
 
         // Dictionary of custom sounds for item receives.
         public static Dictionary<string, AudioClip> ItemSounds = [];
+        public static Dictionary<int, AudioClip> SpamTrapSounds = [];
 
         // Arrays of audio clips for each character finding a trap item in a chest.
         public static AudioClip[] LilacTrapSounds = [];
@@ -185,13 +186,14 @@ namespace Freedom_Planet_2_Archipelago
             if (!Directory.Exists($@"{Paths.GameRootPath}\Archipelago Saves")) Directory.CreateDirectory($@"{Paths.GameRootPath}\Archipelago Saves");
             if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Players")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Players");
             if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Players\Shop")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Players\Shop");
-            if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds");
+            if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Items")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Items");
+            if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Spam Trap")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Spam Trap");
             if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sprites")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sprites");
             if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Template Sprite Definitions")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Template Sprite Definitions");
             if (!Directory.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Trivia")) Directory.CreateDirectory($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Trivia");
                  
             // Loop through each WAV file in the sounds directory.
-            foreach (string wavFile in Directory.GetFiles($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\", "*.wav"))
+            foreach (string wavFile in Directory.GetFiles($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Items", "*.wav"))
             {
                 #pragma warning disable IDE0063 // Use simple 'using' statement. Removing the braces feels MORE complicated.
                 using (WWW audioLoader = new(Helpers.FilePathToFileUrl(wavFile)))

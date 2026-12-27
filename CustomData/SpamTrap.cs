@@ -236,6 +236,7 @@ namespace Freedom_Planet_2_Archipelago.CustomData
             // Handle overriding the text if this is a Debug Spam Trap.
             if (debugTrap)
             {
+                messageIndex = debugIndex;
                 if (debugIndex == messages.Length)
                 {
                     header = DebugMessage.Header;
@@ -250,6 +251,36 @@ namespace Freedom_Planet_2_Archipelago.CustomData
                     placeholders = messages[debugIndex].Placeholders;
                     placeholderStrings = messages[debugIndex].PlaceholderStrings;
                 }
+            }
+
+            // Check for a sound for this message index.
+            if (File.Exists($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Spam Trap\index{messageIndex}.wav"))
+            {
+                // If we haven't already loaded it, then load it.
+                if (!Plugin.SpamTrapSounds.ContainsKey(messageIndex))
+                {
+                    #pragma warning disable IDE0063 // Use simple 'using' statement. Removing the braces feels MORE complicated.
+                    using (WWW audioLoader = new(Helpers.FilePathToFileUrl($@"{Paths.GameRootPath}\mod_overrides\Archipelago\Sounds\Spam Trap\index{messageIndex}.wav")))
+                    {
+                        // Freeze the game until the audio loader is done.
+                        while (!audioLoader.isDone)
+                            Thread.Sleep(1);
+
+                        // Create an audio clip from the loaded file.
+                        AudioClip audio = audioLoader.GetAudioClip(false, true, AudioType.WAV);
+
+                        // Freeze the application until the audio clip is loaded fully.
+                        while (!(audio.loadState == AudioDataLoadState.Loaded))
+                            Thread.Sleep(1);
+
+                        // Add the loaded audio to our dictionary of audio clips.
+                        Plugin.SpamTrapSounds.Add(messageIndex, audio);
+                    }
+                    #pragma warning restore IDE0063
+                }
+
+                // Play the loaded sound for this index.
+                FPAudio.PlaySfx(Plugin.SpamTrapSounds[messageIndex]);
             }
 
             // Get the names of the players in this multiworld.
